@@ -1,0 +1,916 @@
+---
+title: 'Seguridad y Control de Acceso'
+description: 'Configuración de seguridad, autenticación y protección de datos en UIAN EC'
+icon: 'shield-halved'
+---
+
+## Descripción General
+
+La seguridad es fundamental en UIAN EC. Este sistema maneja datos sensibles de estudiantes, docentes y personal administrativo, por lo que es crucial implementar y mantener medidas de seguridad robustas.
+
+<Warning>
+  **Responsabilidad del Administrador**
+  
+  Como administrador del sistema, es su responsabilidad:
+  - Mantener actualizadas las políticas de seguridad
+  - Revisar periódicamente los registros de auditoría
+  - Responder inmediatamente a incidentes de seguridad
+  - Capacitar a los usuarios en buenas prácticas de seguridad
+  - Cumplir con las normativas de protección de datos vigentes
+</Warning>
+
+---
+
+## Métodos de Autenticación
+
+### Autenticación por Contraseña
+
+El método predeterminado de autenticación utiliza nombre de usuario y contraseña.
+
+#### Configurar Políticas de Contraseñas
+
+Acceda a **Administración** → **Seguridad** → **Políticas de Contraseña**:
+
+**Longitud y Complejidad**
+
+- **Longitud mínima**: 12 caracteres (recomendado: 16 para administradores)
+- **Requerir mayúsculas**: Activado
+- **Requerir minúsculas**: Activado
+- **Requerir números**: Activado
+- **Requerir símbolos especiales**: Activado (!@#$%^&*)
+- **Prohibir palabras comunes**: Activado (diccionario de 10,000 contraseñas comunes)
+- **Prohibir datos personales**: Activado (nombre, apellido, fecha de nacimiento, cédula)
+
+**Rotación y Expiración**
+
+- **Vigencia de contraseña**: 90 días
+- **Recordar últimas contraseñas**: 5 (evita reutilización)
+- **Notificar antes de expiración**: 7 días
+- **Gracia después de expiración**: 3 días (luego bloquea la cuenta)
+
+**Ejemplo de Configuración**
+
+```json
+{
+  "password_policy": {
+    "min_length": 12,
+    "require_uppercase": true,
+    "require_lowercase": true,
+    "require_numbers": true,
+    "require_symbols": true,
+    "max_age_days": 90,
+    "history_count": 5,
+    "expiration_warning_days": 7,
+    "grace_period_days": 3
+  }
+}
+```
+
+---
+
+### Autenticación de Dos Factores (2FA)
+
+<Warning>
+  **Altamente Recomendado para Administradores**
+  
+  Todos los usuarios con privilegios administrativos DEBEN activar 2FA obligatoriamente.
+</Warning>
+
+#### Activar 2FA para Todos los Usuarios
+
+<Steps>
+  <Step title="Habilitar 2FA en el Sistema">
+    Navegue a **Administración** → **Seguridad** → **Autenticación de Dos Factores**
+    
+    Opciones disponibles:
+    - **Opcional**: Los usuarios pueden activar 2FA voluntariamente
+    - **Obligatorio para administradores**: Solo roles administrativos requieren 2FA
+    - **Obligatorio para todos**: Todos los usuarios deben usar 2FA
+    
+    **Recomendación**: Seleccione "Obligatorio para administradores" como mínimo
+  </Step>
+  
+  <Step title="Configurar Métodos 2FA">
+    Seleccione los métodos de segundo factor disponibles:
+    
+    - **Aplicación de autenticación (TOTP)**: Google Authenticator, Authy, Microsoft Authenticator
+    - **SMS**: Código enviado por mensaje de texto (requiere integración SMS)
+    - **Correo electrónico**: Código enviado por email
+    - **Claves de seguridad físicas**: YubiKey, otras llaves FIDO2/U2F
+    
+    **Más seguro**: Aplicaciones TOTP o claves físicas
+    
+    **Menos seguro**: SMS o email (susceptibles a interceptación)
+  </Step>
+  
+  <Step title="Configurar Códigos de Respaldo">
+    Active la generación de códigos de respaldo:
+    
+    - **Cantidad de códigos**: 10 códigos de un solo uso
+    - **Regeneración**: Permitir que los usuarios regeneren códigos
+    - **Notificación**: Alertar cuando queden menos de 3 códigos
+    
+    Los usuarios deben guardar estos códigos en un lugar seguro para recuperar acceso si pierden su dispositivo 2FA.
+  </Step>
+  
+  <Step title="Configurar Período de Confianza">
+    Configure cuánto tiempo un dispositivo permanece "confiable":
+    
+    - **Duración**: 30 días (recomendado)
+    - **Permitir recordar dispositivo**: Sí
+    - **Máximo dispositivos confiables por usuario**: 3
+    
+    Esto evita solicitar 2FA en cada inicio de sesión desde el mismo dispositivo.
+  </Step>
+</Steps>
+
+#### Activar 2FA como Usuario
+
+Los usuarios pueden activar 2FA en su perfil:
+
+1. **Perfil** → **Seguridad** → **Autenticación de Dos Factores**
+2. Seleccionar método (aplicación de autenticación recomendada)
+3. Escanear código QR con la aplicación
+4. Ingresar código de verificación para confirmar
+5. Guardar códigos de respaldo en lugar seguro
+
+---
+
+### Inicio de Sesión Único (SSO)
+
+Integre UIAN EC con sistemas de autenticación existentes.
+
+#### Configurar SAML 2.0
+
+```bash
+# Editar configuración SSO
+cd /var/www/uian-ec
+nano config/sso.json
+```
+
+```json config/sso.json
+{
+  "saml": {
+    "enabled": true,
+    "entry_point": "https://idp.uian-ec.edu.ec/sso",
+    "issuer": "uian-ec-production",
+    "cert": "/path/to/idp-cert.pem",
+    "private_key": "/path/to/sp-private-key.pem",
+    "callback_url": "https://uian-ec.edu.ec/auth/saml/callback",
+    "logout_url": "https://idp.uian-ec.edu.ec/logout",
+    "attributes": {
+      "email": "urn:oid:0.9.2342.19200300.100.1.3",
+      "first_name": "urn:oid:2.5.4.42",
+      "last_name": "urn:oid:2.5.4.4",
+      "username": "urn:oid:0.9.2342.19200300.100.1.1"
+    }
+  }
+}
+```
+
+#### Configurar OAuth 2.0 / OpenID Connect
+
+Para integración con Google, Microsoft, o proveedores personalizados:
+
+```json
+{
+  "oauth": {
+    "google": {
+      "enabled": true,
+      "client_id": "your-client-id.apps.googleusercontent.com",
+      "client_secret": "your-client-secret",
+      "callback_url": "https://uian-ec.edu.ec/auth/google/callback",
+      "hosted_domain": "uian-ec.edu.ec"
+    },
+    "microsoft": {
+      "enabled": false,
+      "client_id": "your-azure-client-id",
+      "client_secret": "your-azure-secret",
+      "tenant": "your-tenant-id"
+    }
+  }
+}
+```
+
+---
+
+## Control de Acceso Basado en Roles (RBAC)
+
+### Roles Predefinidos
+
+UIAN EC incluye los siguientes roles predefinidos:
+
+| Rol | Descripción | Permisos Principales |
+|-----|-------------|----------------------|
+| **Super Administrador** | Control total del sistema | Todos los permisos, incluida gestión de administradores |
+| **Administrador de Sistema** | Gestión técnica | Configuración, usuarios, seguridad, integraciones |
+| **Administrador Académico** | Gestión académica | Carreras, mallas, asignaturas, calificaciones |
+| **Secretaría General** | Gestión administrativa | Matrículas, documentos, reportes, certificaciones |
+| **Coordinador de Carrera** | Gestión de carrera específica | Estudiantes, docentes, horarios de su carrera |
+| **Docente** | Gestión de asignaturas | Asistencia, calificaciones, contenidos de sus materias |
+| **Estudiante** | Acceso estudiantil | Ver notas, horarios, matricularse, pagar |
+| **Personal Administrativo** | Soporte administrativo | Acceso limitado según departamento |
+| **Contador** | Gestión financiera | Módulo financiero, reportes, facturación |
+| **Bibliotecario** | Gestión de biblioteca | Catálogo, préstamos, inventario biblioteca |
+
+### Crear Roles Personalizados
+
+<Steps>
+  <Step title="Acceder a Gestión de Roles">
+    **Administración** → **Seguridad** → **Roles y Permisos** → **Crear Rol**
+  </Step>
+  
+  <Step title="Configurar Información del Rol">
+    - **Nombre del rol**: Nombre descriptivo (ej: "Asistente de Coordinación")
+    - **Código**: Identificador único (ej: `coord_asistente`)
+    - **Descripción**: Explicación detallada del rol
+    - **Categoría**: Académico, Administrativo, Técnico, Otro
+  </Step>
+  
+  <Step title="Asignar Permisos">
+    Seleccione permisos específicos por módulo:
+    
+    **Módulo Académico**:
+    - Ver estudiantes (read:students)
+    - Editar estudiantes (write:students)
+    - Ver calificaciones (read:grades)
+    - Editar calificaciones (write:grades)
+    - Gestionar asistencia (manage:attendance)
+    
+    **Módulo Administrativo**:
+    - Gestionar matrículas (manage:enrollment)
+    - Ver documentos (read:documents)
+    - Aprobar documentos (approve:documents)
+    
+    **Reportes**:
+    - Generar reportes académicos (generate:academic_reports)
+    - Exportar datos (export:data)
+  </Step>
+  
+  <Step title="Configurar Restricciones">
+    - **Acceso por departamento**: Limitar a departamentos específicos
+    - **Acceso por carrera**: Limitar a carreras específicas
+    - **Acceso por período**: Limitar a períodos académicos específicos
+    - **Horario de acceso**: Restringir horarios (ej: solo horario laboral)
+  </Step>
+  
+  <Step title="Guardar y Asignar">
+    Guarde el rol y asígnelo a los usuarios correspondientes.
+  </Step>
+</Steps>
+
+### Permisos Granulares
+
+Los permisos siguen el formato: `acción:recurso`
+
+**Acciones disponibles**:
+- `read` - Ver/consultar
+- `write` - Crear/editar
+- `delete` - Eliminar
+- `approve` - Aprobar/autorizar
+- `export` - Exportar datos
+- `manage` - Control completo
+
+**Ejemplo de conjunto de permisos**:
+
+```json
+{
+  "role": "coordinador_carrera",
+  "permissions": [
+    "read:students",
+    "write:students",
+    "read:grades",
+    "manage:attendance",
+    "manage:schedules",
+    "read:faculty",
+    "generate:academic_reports",
+    "export:student_data"
+  ],
+  "restrictions": {
+    "career_id": "123",
+    "department": null,
+    "access_hours": "07:00-20:00"
+  }
+}
+```
+
+---
+
+## Auditoría y Registro de Eventos
+
+### Configuración de Auditoría
+
+<Warning>
+  **Requisito de Cumplimiento**
+  
+  Los registros de auditoría son obligatorios para cumplir con normativas de protección de datos.
+  No deshabilite la auditoría en sistemas de producción.
+</Warning>
+
+**Administración** → **Seguridad** → **Auditoría**
+
+**Eventos Auditados**:
+
+- ✅ Inicios de sesión (exitosos y fallidos)
+- ✅ Cambios de contraseña
+- ✅ Creación/modificación/eliminación de usuarios
+- ✅ Cambios en roles y permisos
+- ✅ Acceso a datos sensibles (calificaciones, datos personales)
+- ✅ Modificación de calificaciones
+- ✅ Cambios en configuración del sistema
+- ✅ Exportación de datos
+- ✅ Actividad administrativa crítica
+
+**Configuración de Retención**:
+
+```json
+{
+  "audit_log": {
+    "enabled": true,
+    "retention_days": 365,
+    "detailed_logging": true,
+    "log_ip_addresses": true,
+    "log_user_agent": true,
+    "sensitive_data_access": "always",
+    "failed_login_threshold": 5,
+    "alert_on_suspicious": true
+  }
+}
+```
+
+### Consultar Registros de Auditoría
+
+**Interfaz Web**:
+
+**Administración** → **Seguridad** → **Registros de Auditoría**
+
+Filtros disponibles:
+- Rango de fechas
+- Usuario específico
+- Tipo de evento
+- Nivel de severidad
+- Dirección IP
+- Recurso afectado
+
+**Línea de Comandos**:
+
+```bash
+# Ver últimos 100 eventos
+npm run audit:view -- --limit=100
+
+# Eventos de un usuario específico
+npm run audit:view -- --user=admin.sistema --days=7
+
+# Eventos críticos en las últimas 24 horas
+npm run audit:view -- --severity=critical --hours=24
+
+# Exportar auditoría a CSV
+npm run audit:export -- --start=2026-01-01 --end=2026-03-04 --output=audit.csv
+```
+
+### Alertas de Seguridad
+
+Configure alertas automáticas para eventos sospechosos:
+
+**Administración** → **Seguridad** → **Alertas**
+
+- **Múltiples intentos fallidos de login**: ≥5 en 15 minutos
+- **Acceso desde nueva ubicación geográfica**: Primera vez desde país/región
+- **Cambios masivos de datos**: >50 registros modificados en una transacción
+- **Acceso fuera de horario**: Administradores accediendo en madrugada
+- **Elevación de privilegios**: Cambios en roles administrativos
+- **Exportación masiva de datos**: >1000 registros exportados
+
+**Destinatarios de Alertas**:
+- Administrador de Seguridad
+- CIO/Responsable TI
+- Oficial de Protección de Datos (DPO)
+
+---
+
+## Protección de Datos y Privacidad
+
+### Cumplimiento Normativo
+
+UIAN EC cumple con:
+
+- **Ley Orgánica de Protección de Datos Personales de Ecuador**
+- **GDPR** (si tiene estudiantes/personal de la UE)
+- **Normativas SENESCYT** sobre gestión de información académica
+
+### Clasificación de Datos
+
+| Nivel | Tipo de Datos | Ejemplos | Restricciones |
+|-------|---------------|----------|---------------|
+| **Públicos** | Información general | Catálogo de carreras, horarios públicos | Sin restricción |
+| **Internos** | Información operativa | Listados de estudiantes, planificación académica | Solo usuarios autenticados |
+| **Confidenciales** | Datos personales | Cédula, dirección, teléfono, email | Solo personal autorizado |
+| **Restringidos** | Datos muy sensibles | Calificaciones, datos médicos, disciplinarios | Acceso mínimo necesario |
+
+### Derechos de los Titulares de Datos
+
+Los usuarios tienen derecho a:
+
+<Accordion title="Derecho de Acceso">
+  **¿Qué es?**: Ver todos los datos personales almacenados en el sistema.
+  
+  **Cómo ejercerlo**:
+  
+  Los usuarios pueden solicitar una copia de sus datos:
+  
+  1. **Perfil** → **Privacidad** → **Solicitar Mis Datos**
+  2. El sistema genera un archivo con toda la información personal
+  3. Se envía enlace de descarga seguro por email
+  4. Enlace válido por 72 horas
+  
+  **Formato de exportación**: JSON o PDF
+  
+  **Tiempo de respuesta**: Máximo 15 días hábiles
+</Accordion>
+
+<Accordion title="Derecho de Rectificación">
+  **¿Qué es?**: Corregir datos personales inexactos o incompletos.
+  
+  **Cómo ejercerlo**:
+  
+  1. **Perfil** → **Datos Personales** → **Editar**
+  2. Modificar información incorrecta
+  3. Algunos campos requieren verificación (ej: email nuevo requiere confirmación)
+  
+  **Datos no modificables por el usuario**:
+  - Cédula de identidad
+  - Calificaciones
+  - Historial académico
+  
+  Para estos casos, debe contactar a Secretaría General con documentación de respaldo.
+</Accordion>
+
+<Accordion title="Derecho de Supresión ('Derecho al Olvido')">
+  **¿Qué es?**: Solicitar eliminación de datos personales.
+  
+  <Warning>
+    **Limitaciones Legales**
+    
+    Los datos académicos tienen período de retención legal obligatorio:
+    - **Expedientes académicos**: 50 años (normativa SENESCYT)
+    - **Registros financieros**: 7 años (normativa tributaria)
+    
+    No se pueden eliminar estos datos mientras estén dentro del período de retención.
+  </Warning>
+  
+  **Proceso de solicitud**:
+  
+  1. **Perfil** → **Privacidad** → **Solicitar Eliminación de Datos**
+  2. Indicar qué datos desea eliminar y motivo
+  3. Revisión por Oficial de Protección de Datos
+  4. Aprobación o denegación fundamentada
+  5. Si se aprueba, eliminación en 30 días
+  
+  **Datos que SÍ se pueden eliminar**:
+  - Fotografías (excepto la de documento oficial)
+  - Datos biométricos (si ya no son necesarios)
+  - Información de contacto opcional
+  
+  **Datos que NO se pueden eliminar**:
+  - Calificaciones y títulos
+  - Historial de matrícula
+  - Registros financieros
+  - Documentos oficiales
+</Accordion>
+
+<Accordion title="Derecho de Portabilidad">
+  **¿Qué es?**: Recibir datos en formato estructurado y transferible.
+  
+  **Cómo ejercerlo**:
+  
+  1. **Perfil** → **Privacidad** → **Exportar Mis Datos**
+  2. Seleccionar formato: JSON, XML, CSV, o PDF
+  3. El sistema genera archivo con datos estructurados
+  4. Descarga mediante enlace seguro
+  
+  **Datos incluidos**:
+  - Información personal
+  - Historial académico
+  - Calificaciones
+  - Asistencia
+  - Documentos digitales
+</Accordion>
+
+<Accordion title="Derecho de Oposición">
+  **¿Qué es?**: Oponerse a ciertos procesamientos de datos.
+  
+  **Ejemplos**:
+  - Oponerse a recibir comunicaciones de marketing
+  - Oponerse a procesamiento automatizado de datos
+  - Oponerse a compartir datos con terceros (cuando sea opcional)
+  
+  **Cómo ejercerlo**:
+  
+  **Perfil** → **Privacidad** → **Preferencias de Procesamiento**
+  
+  Puede deshabilitar:
+  - ❌ Comunicaciones promocionales
+  - ❌ Notificaciones no esenciales
+  - ❌ Uso de datos para estadísticas internas
+  - ❌ Compartir datos con instituciones asociadas
+  
+  **No se puede oponerse a**:
+  - ✅ Procesamiento necesario para servicios educativos
+  - ✅ Cumplimiento de obligaciones legales
+  - ✅ Reportes a entidades reguladoras (SENESCYT)
+</Accordion>
+
+---
+
+## Respaldo y Recuperación de Datos
+
+### Estrategia de Respaldo
+
+<Steps>
+  <Step title="Configurar Respaldos Automáticos">
+    **Administración** → **Seguridad** → **Respaldos**
+    
+    **Configuración recomendada**:
+    
+    ```json
+    {
+      "backup_schedule": {
+        "full_backup": "daily 02:00",
+        "incremental_backup": "every 6 hours",
+        "retention": {
+          "daily": 7,
+          "weekly": 4,
+          "monthly": 12,
+          "yearly": 5
+        },
+        "locations": [
+          "/backup/local",
+          "s3://uian-ec-backups/database",
+          "rsync://offsite-server/backups"
+        ]
+      }
+    }
+    ```
+  </Step>
+  
+  <Step title="Configurar Respaldo de Base de Datos">
+    Respaldo automatizado de PostgreSQL:
+    
+    ```bash
+    # Crear script de respaldo
+    sudo nano /usr/local/bin/backup-uian-db.sh
+    ```
+    
+    ```bash /usr/local/bin/backup-uian-db.sh
+    #!/bin/bash
+    
+    # Configuración
+    BACKUP_DIR="/backup/postgresql"
+    DB_NAME="uian_ec"
+    DB_USER="uian_admin"
+    TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
+    BACKUP_FILE="${BACKUP_DIR}/uian_ec_${TIMESTAMP}.sql.gz"
+    RETENTION_DAYS=30
+    
+    # Crear directorio si no existe
+    mkdir -p ${BACKUP_DIR}
+    
+    # Realizar respaldo comprimido
+    pg_dump -U ${DB_USER} -d ${DB_NAME} | gzip > ${BACKUP_FILE}
+    
+    # Verificar éxito
+    if [ $? -eq 0 ]; then
+        echo "[$(date)] Respaldo exitoso: ${BACKUP_FILE}" >> /var/log/uian-backup.log
+        
+        # Copiar a almacenamiento remoto
+        aws s3 cp ${BACKUP_FILE} s3://uian-ec-backups/database/
+    else
+        echo "[$(date)] ERROR en respaldo" >> /var/log/uian-backup.log
+        exit 1
+    fi
+    
+    # Limpiar respaldos antiguos
+    find ${BACKUP_DIR} -name "*.sql.gz" -mtime +${RETENTION_DAYS} -delete
+    
+    echo "[$(date)] Respaldo completado" >> /var/log/uian-backup.log
+    ```
+    
+    ```bash
+    # Hacer ejecutable
+    sudo chmod +x /usr/local/bin/backup-uian-db.sh
+    
+    # Programar en crontab (diario a las 2 AM)
+    sudo crontab -e
+    
+    # Añadir línea:
+    0 2 * * * /usr/local/bin/backup-uian-db.sh
+    ```
+  </Step>
+  
+  <Step title="Configurar Respaldo de Archivos">
+    Respaldo de archivos subidos (documentos, fotos, etc.):
+    
+    ```bash
+    # Script de respaldo de archivos
+    sudo nano /usr/local/bin/backup-uian-files.sh
+    ```
+    
+    ```bash /usr/local/bin/backup-uian-files.sh
+    #!/bin/bash
+    
+    SOURCE="/var/www/uian-ec/uploads"
+    DEST="/backup/files"
+    REMOTE="s3://uian-ec-backups/files"
+    TIMESTAMP=$(date +"%Y%m%d")
+    
+    # Respaldo incremental con rsync
+    rsync -avz --delete ${SOURCE}/ ${DEST}/current/
+    
+    # Sincronizar con almacenamiento remoto
+    aws s3 sync ${DEST}/current/ ${REMOTE}/current/
+    
+    # Snapshot semanal (domingos)
+    if [ $(date +%u) -eq 7 ]; then
+        cp -al ${DEST}/current ${DEST}/weekly_${TIMESTAMP}
+        aws s3 sync ${DEST}/weekly_${TIMESTAMP}/ ${REMOTE}/weekly_${TIMESTAMP}/
+    fi
+    
+    echo "[$(date)] Respaldo de archivos completado" >> /var/log/uian-backup.log
+    ```
+  </Step>
+  
+  <Step title="Verificar Integridad de Respaldos">
+    Pruebe los respaldos regularmente:
+    
+    ```bash
+    # Verificar integridad del respaldo de base de datos
+    gunzip -c /backup/postgresql/uian_ec_20260304_020000.sql.gz | head -n 50
+    
+    # Verificar tamaño de respaldos
+    ls -lh /backup/postgresql/ | tail -n 10
+    
+    # Listar respaldos remotos
+    aws s3 ls s3://uian-ec-backups/database/ --recursive --human-readable
+    ```
+    
+    **Prueba de restauración (mensual)**:
+    
+    Configure un servidor de prueba y restaure el último respaldo para verificar que funciona correctamente.
+  </Step>
+</Steps>
+
+### Procedimiento de Recuperación
+
+<Warning>
+  **Solo en Caso de Emergencia**
+  
+  La restauración de respaldos sobrescribirá datos actuales. Solo proceda si:
+  - Hay pérdida catastrófica de datos
+  - Corrupción irreparable de base de datos
+  - Ataque exitoso que comprometió integridad de datos
+  - Solicitud aprobada por autoridad máxima
+</Warning>
+
+<Steps>
+  <Step title="Detener Servicios">
+    ```bash
+    # Detener aplicación
+    sudo systemctl stop uian-ec
+    
+    # Detener Nginx (opcional)
+    sudo systemctl stop nginx
+    ```
+  </Step>
+  
+  <Step title="Restaurar Base de Datos">
+    ```bash
+    # Descargar respaldo si está en remoto
+    aws s3 cp s3://uian-ec-backups/database/uian_ec_20260304_020000.sql.gz /tmp/
+    
+    # Descomprimir
+    gunzip /tmp/uian_ec_20260304_020000.sql.gz
+    
+    # Eliminar base de datos actual (CUIDADO!)
+    sudo -u postgres psql -c "DROP DATABASE uian_ec;"
+    sudo -u postgres psql -c "CREATE DATABASE uian_ec OWNER uian_admin;"
+    
+    # Restaurar desde respaldo
+    sudo -u postgres psql uian_ec < /tmp/uian_ec_20260304_020000.sql
+    
+    # Verificar
+    sudo -u postgres psql -d uian_ec -c "SELECT COUNT(*) FROM users;"
+    ```
+  </Step>
+  
+  <Step title="Restaurar Archivos">
+    ```bash
+    # Sincronizar desde respaldo remoto
+    aws s3 sync s3://uian-ec-backups/files/current/ /var/www/uian-ec/uploads/
+    
+    # Restaurar permisos
+    sudo chown -R www-data:www-data /var/www/uian-ec/uploads
+    sudo chmod -R 755 /var/www/uian-ec/uploads
+    ```
+  </Step>
+  
+  <Step title="Reiniciar Servicios y Verificar">
+    ```bash
+    # Iniciar servicios
+    sudo systemctl start uian-ec
+    sudo systemctl start nginx
+    
+    # Verificar estado
+    sudo systemctl status uian-ec
+    
+    # Verificar logs
+    sudo journalctl -u uian-ec -n 50
+    
+    # Probar acceso
+    curl https://uian-ec.edu.ec/api/health
+    ```
+  </Step>
+  
+  <Step title="Documentar Incidente">
+    Registre en el sistema de auditoría:
+    
+    - Fecha y hora de la restauración
+    - Motivo de la restauración
+    - Respaldo utilizado (fecha/hora)
+    - Datos potencialmente perdidos (entre respaldo y restauración)
+    - Responsable de la operación
+    - Acciones correctivas tomadas
+  </Step>
+</Steps>
+
+---
+
+## Preguntas Frecuentes de Seguridad
+
+<Accordion title="¿Qué hago si sospecho que una cuenta fue comprometida?">
+  **Acciones Inmediatas**:
+  
+  1. **Bloquear la cuenta afectada**:
+     - **Administración** → **Usuarios** → Buscar usuario → **Bloquear Cuenta**
+  
+  2. **Forzar cierre de todas las sesiones activas**:
+     - En el perfil del usuario → **Sesiones Activas** → **Cerrar Todas**
+  
+  3. **Revisar registro de auditoría**:
+     - Verificar actividad reciente del usuario
+     - Identificar acciones sospechosas
+     - Documentar IPs y ubicaciones de acceso
+  
+  4. **Restablecer contraseña**:
+     - Generar nueva contraseña temporal
+     - Contactar al usuario por canal seguro (teléfono, en persona)
+     - Requerir cambio de contraseña inmediato
+     - Activar 2FA obligatoriamente
+  
+  5. **Notificar**:
+     - Informar al usuario afectado
+     - Reportar al oficial de seguridad
+     - Si hubo acceso a datos sensibles, considerar notificación formal según normativa
+</Accordion>
+
+<Accordion title="¿Cómo recupero acceso si un administrador olvida su contraseña?">
+  **Método 1: Recuperación por Email** (si email está configurado)
+  
+  1. Clic en "¿Olvidó su contraseña?" en pantalla de login
+  2. Ingresar email o nombre de usuario
+  3. Seguir instrucciones del correo recibido
+  
+  **Método 2: Recuperación por CLI** (acceso al servidor)
+  
+  ```bash
+  cd /var/www/uian-ec
+  
+  # Restablecer contraseña de administrador
+  npm run admin:reset-password -- --username admin.sistema
+  
+  # Se generará contraseña temporal
+  # IMPORTANTE: Cambiar inmediatamente después de iniciar sesión
+  ```
+  
+  **Método 3: Super Administrador de Emergencia**
+  
+  Si todos los administradores perdieron acceso:
+  
+  ```bash
+  # Crear cuenta de emergencia (solo úsela en extrema necesidad)
+  npm run admin:create-emergency -- --username emergency.admin
+  
+  # Esta cuenta tendrá acceso total temporalmente
+  # Úsela SOLO para recuperar acceso normal
+  # Elimínela inmediatamente después
+  ```
+</Accordion>
+
+<Accordion title="¿Cómo protejo el sistema contra ataques de fuerza bruta?">
+  UIAN EC incluye protecciones integradas:
+  
+  **1. Limitación de Intentos de Login**
+  
+  - **5 intentos fallidos** → Bloqueo temporal de 15 minutos
+  - **10 intentos fallidos en 1 hora** → Bloqueo de 1 hora
+  - **20 intentos fallidos en 24 horas** → Bloqueo de cuenta (requiere administrador)
+  
+  **2. CAPTCHA Progresivo**
+  
+  - Después de 3 intentos fallidos → Se muestra CAPTCHA
+  - Previene ataques automatizados
+  
+  **3. Limitación por IP**
+  
+  Configure fail2ban para bloquear IPs atacantes:
+  
+  ```bash
+  # Instalar fail2ban
+  sudo apt install fail2ban
+  
+  # Configurar filtro para UIAN EC
+  sudo nano /etc/fail2ban/filter.d/uian-ec.conf
+  ```
+  
+  ```ini /etc/fail2ban/filter.d/uian-ec.conf
+  [Definition]
+  failregex = ^.* Failed login attempt for user .* from <HOST>
+  ignoreregex =
+  ```
+  
+  ```bash
+  # Configurar jail
+  sudo nano /etc/fail2ban/jail.d/uian-ec.conf
+  ```
+  
+  ```ini /etc/fail2ban/jail.d/uian-ec.conf
+  [uian-ec]
+  enabled = true
+  port = http,https
+  filter = uian-ec
+  logpath = /var/log/uian-ec/auth.log
+  maxretry = 5
+  bantime = 3600
+  findtime = 600
+  ```
+  
+  ```bash
+  # Reiniciar fail2ban
+  sudo systemctl restart fail2ban
+  
+  # Verificar estado
+  sudo fail2ban-client status uian-ec
+  ```
+</Accordion>
+
+<Accordion title="¿El sistema cumple con GDPR y leyes de protección de datos de Ecuador?">
+  **Sí**, UIAN EC cumple con:
+  
+  ✅ **Ley Orgánica de Protección de Datos Personales de Ecuador** (2021)
+  
+  - Consentimiento informado para procesamiento de datos
+  - Derechos ARCO (Acceso, Rectificación, Cancelación, Oposición)
+  - Medidas de seguridad técnicas y organizativas
+  - Notificación de brechas de seguridad
+  - Registro de actividades de procesamiento
+  
+  ✅ **GDPR (Reglamento General de Protección de Datos de la UE)**
+  
+  - Aplicable si tiene estudiantes/personal de la UE
+  - Minimización de datos
+  - Portabilidad de datos
+  - Derecho al olvido (con limitaciones legales)
+  - Evaluaciones de impacto de privacidad
+  
+  ✅ **Normativa SENESCYT**
+  
+  - Retención de expedientes académicos según requisitos legales
+  - Reportes obligatorios a entidades reguladoras
+  - Seguridad de información estudiantil
+  
+  **Oficial de Protección de Datos (DPO)**
+  
+  Designe un DPO responsable de supervisar el cumplimiento:
+  
+  **Administración** → **Seguridad** → **Oficial de Protección de Datos**
+  
+  Responsabilidades del DPO:
+  - Supervisar cumplimiento normativo
+  - Responder solicitudes de titulares de datos
+  - Gestionar brechas de seguridad
+  - Mantener registro de procesamiento
+  - Capacitar al personal en protección de datos
+</Accordion>
+
+---
+
+## Recursos Adicionales
+
+- [Configuración del Sistema](/admin/configuration)
+- [Guía de Instalación](/admin/setup)
+- [Gestión de Usuarios](/features/user-management)
+
+<Note>
+  Para reportar vulnerabilidades de seguridad, contacte a: security@uian-ec.edu.ec
+  
+  No divulgue vulnerabilidades públicamente antes de que sean corregidas.
+</Note>

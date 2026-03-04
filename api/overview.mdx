@@ -1,0 +1,203 @@
+---
+title: 'Visión General de la API'
+description: 'Introducción a la API de UIAN EC para integración con el sistema de gestión universitaria'
+icon: 'book-open'
+---
+
+## Introducción
+
+Bienvenido a la documentación de la API de UIAN EC (Universidad Intercultural de las Nacionalidades y Pueblos Indígenas "Amawtay Wasi" Ecuador). Esta API proporciona acceso programático a todas las funcionalidades del sistema de gestión universitaria, permitiendo integración con sistemas externos y desarrollo de aplicaciones personalizadas.
+
+<Note>
+  La API de UIAN EC está diseñada siguiendo los principios REST y utiliza JSON como formato de intercambio de datos.
+</Note>
+
+## URL Base y Versionamiento
+
+```
+https://api.uian-ec.edu.ec/v1
+```
+
+La API utiliza versionamiento en la URL para garantizar compatibilidad hacia atrás. La versión actual es `v1`. Todas las solicitudes deben incluir el número de versión en la ruta.
+
+## Arquitectura de la API
+
+La API de UIAN EC sigue una arquitectura **RESTful** con las siguientes características:
+
+- **Recursos orientados a URLs**: Cada recurso tiene una URL única y predecible
+- **Métodos HTTP estándar**: GET, POST, PUT, PATCH, DELETE
+- **Respuestas JSON**: Todos los datos se intercambian en formato JSON
+- **Códigos de estado HTTP**: Utilizamos códigos de estado HTTP estándar para indicar éxito o error
+- **Sin estado**: Cada solicitud contiene toda la información necesaria para procesarla
+
+## Categorías de Recursos
+
+<CardGroup cols={2}>
+  <Card title="Gestión de Usuarios" icon="users" href="/api/endpoints#usuarios">
+    Endpoints para administrar estudiantes, docentes y personal administrativo
+  </Card>
+  
+  <Card title="Gestión Académica" icon="graduation-cap" href="/api/endpoints#academico">
+    Cursos, matrículas, calificaciones y programas de estudio
+  </Card>
+  
+  <Card title="Gestión Administrativa" icon="building" href="/api/endpoints#administrativo">
+    Reportes, analíticas y gestión de recursos institucionales
+  </Card>
+  
+  <Card title="Gestión Financiera" icon="money-bill" href="/api/endpoints#financiero">
+    Pagos, becas y administración financiera estudiantil
+  </Card>
+</CardGroup>
+
+## Límites de Velocidad (Rate Limiting)
+
+Para garantizar la disponibilidad del servicio para todos los usuarios, la API implementa límites de velocidad:
+
+- **Usuarios autenticados**: 1000 solicitudes por hora
+- **Aplicaciones empresariales**: 5000 solicitudes por hora
+- **Webhooks**: 100 solicitudes por minuto
+
+Los encabezados de respuesta incluyen información sobre el límite:
+
+```http
+X-RateLimit-Limit: 1000
+X-RateLimit-Remaining: 999
+X-RateLimit-Reset: 1640995200
+```
+
+<Warning>
+  Si excede el límite de velocidad, recibirá un código de estado HTTP 429 (Too Many Requests) y deberá esperar hasta que se reinicie el límite.
+</Warning>
+
+## Formato de Respuesta
+
+Todas las respuestas de la API utilizan formato JSON con codificación UTF-8. Las respuestas exitosas siguen esta estructura:
+
+<CodeGroup>
+```json Respuesta Exitosa (Objeto único)
+{
+  "success": true,
+  "data": {
+    "id": "123",
+    "nombre": "María González",
+    "email": "maria.gonzalez@uian-ec.edu.ec"
+  },
+  "timestamp": "2026-03-04T10:30:00Z"
+}
+```
+
+```json Respuesta Exitosa (Lista)
+{
+  "success": true,
+  "data": [
+    {
+      "id": "123",
+      "nombre": "María González"
+    },
+    {
+      "id": "124",
+      "nombre": "Juan Pérez"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "pageSize": 20,
+    "totalPages": 5,
+    "totalItems": 95
+  },
+  "timestamp": "2026-03-04T10:30:00Z"
+}
+```
+
+```json Respuesta de Error
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "El campo 'email' es requerido",
+    "details": [
+      {
+        "field": "email",
+        "message": "Este campo es obligatorio"
+      }
+    ]
+  },
+  "timestamp": "2026-03-04T10:30:00Z"
+}
+```
+</CodeGroup>
+
+## Códigos de Estado HTTP
+
+La API utiliza códigos de estado HTTP estándar para indicar el resultado de las solicitudes:
+
+| Código | Significado | Descripción |
+|--------|-------------|-------------|
+| **200** | OK | La solicitud se completó exitosamente |
+| **201** | Created | El recurso se creó exitosamente |
+| **204** | No Content | La solicitud se completó exitosamente sin contenido de respuesta |
+| **400** | Bad Request | La solicitud contiene datos inválidos o mal formados |
+| **401** | Unauthorized | Credenciales de autenticación faltantes o inválidas |
+| **403** | Forbidden | El usuario no tiene permisos para acceder al recurso |
+| **404** | Not Found | El recurso solicitado no existe |
+| **409** | Conflict | Conflicto con el estado actual del recurso (ej: duplicado) |
+| **422** | Unprocessable Entity | Los datos son válidos pero no se pueden procesar |
+| **429** | Too Many Requests | Se excedió el límite de velocidad |
+| **500** | Internal Server Error | Error interno del servidor |
+| **503** | Service Unavailable | El servicio está temporalmente no disponible |
+
+## Paginación
+
+Los endpoints que devuelven listas de recursos implementan paginación para mejorar el rendimiento:
+
+```http
+GET /api/v1/users?page=1&pageSize=20
+```
+
+**Parámetros de paginación:**
+
+- `page`: Número de página (comienza en 1, por defecto: 1)
+- `pageSize`: Cantidad de elementos por página (por defecto: 20, máximo: 100)
+
+## Filtrado y Ordenamiento
+
+Muchos endpoints soportan filtrado y ordenamiento mediante parámetros de consulta:
+
+<CodeGroup>
+```bash Filtrado
+curl "https://api.uian-ec.edu.ec/v1/users?role=estudiante&status=activo"
+```
+
+```bash Ordenamiento
+curl "https://api.uian-ec.edu.ec/v1/users?sortBy=nombre&order=asc"
+```
+
+```bash Combinado
+curl "https://api.uian-ec.edu.ec/v1/users?role=estudiante&sortBy=fechaRegistro&order=desc&page=1&pageSize=50"
+```
+</CodeGroup>
+
+## Soporte y Recursos
+
+<CardGroup cols={2}>
+  <Card title="Autenticación" icon="key" href="/api/authentication">
+    Aprenda cómo autenticarse con la API
+  </Card>
+  
+  <Card title="Endpoints" icon="code" href="/api/endpoints">
+    Documentación completa de todos los endpoints disponibles
+  </Card>
+  
+  <Card title="Ejemplos" icon="lightbulb" href="/examples">
+    Ejemplos de código e integraciones comunes
+  </Card>
+  
+  <Card title="Soporte Técnico" icon="life-ring" href="/support">
+    Contacte al equipo de soporte técnico
+  </Card>
+</CardGroup>
+
+<Note>
+  Para comenzar a usar la API, primero necesita obtener credenciales de autenticación. Consulte la [documentación de autenticación](/api/authentication) para más detalles.
+</Note>

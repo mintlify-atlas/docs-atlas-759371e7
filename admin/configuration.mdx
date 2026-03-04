@@ -1,0 +1,895 @@
+---
+title: 'Configuración del Sistema'
+description: 'Configuración completa de módulos y parámetros del sistema UIAN EC'
+icon: 'sliders'
+---
+
+## Descripción General
+
+El panel de configuración de UIAN EC le permite personalizar todos los aspectos del sistema según las necesidades específicas de su institución. Esta página documenta todas las opciones de configuración disponibles.
+
+<Note>
+  **Acceso Requerido**: Solo los usuarios con rol de **Administrador del Sistema** pueden acceder
+  a estas configuraciones. Los cambios en configuraciones críticas generan entradas en el registro de auditoría.
+</Note>
+
+---
+
+## Acceso a la Configuración
+
+Para acceder al panel de configuración:
+
+1. Inicie sesión con una cuenta de administrador
+2. Navegue a **Administración** → **Configuración del Sistema**
+3. Seleccione la sección que desea configurar
+
+---
+
+<Accordion title="Configuración General">
+  ## Información Institucional
+  
+  Configure los datos básicos de la institución que se mostrarán en todo el sistema.
+  
+  <ParamField path="institucion.nombre" type="string" required>
+    Nombre oficial completo de la institución
+    
+    **Ejemplo**: Universidad Intercultural de las Nacionalidades y Pueblos Indígenas "Amawtay Wasi" Ecuador
+  </ParamField>
+  
+  <ParamField path="institucion.nombre_corto" type="string">
+    Nombre abreviado de la institución
+    
+    **Ejemplo**: UIAN EC o Amawtay Wasi
+  </ParamField>
+  
+  <ParamField path="institucion.codigo_senescyt" type="string" required>
+    Código único asignado por SENESCYT
+    
+    Este código se utiliza para reportes oficiales y debe coincidir con el registro oficial.
+  </ParamField>
+  
+  <ParamField path="institucion.ruc" type="string" required>
+    Número de RUC de la institución (13 dígitos)
+    
+    **Formato**: 1234567890001
+  </ParamField>
+  
+  <ParamField path="institucion.direccion" type="string">
+    Dirección física completa de la sede principal
+    
+    **Ejemplo**: Av. Occidental y Antonio Pereira, Quito, Pichincha, Ecuador
+  </ParamField>
+  
+  <ParamField path="institucion.telefono" type="string">
+    Número telefónico principal
+    
+    **Formato**: +593-2-1234567 o (02) 1234567
+  </ParamField>
+  
+  <ParamField path="institucion.email" type="string" required>
+    Correo electrónico oficial de contacto
+    
+    **Ejemplo**: info@uian-ec.edu.ec
+  </ParamField>
+  
+  <ParamField path="institucion.sitio_web" type="string">
+    URL del sitio web institucional
+    
+    **Ejemplo**: https://www.uian-ec.edu.ec
+  </ParamField>
+  
+  <ParamField path="institucion.logo" type="file">
+    Logo oficial de la institución
+    
+    **Requisitos**:
+    - Formato: PNG o SVG (PNG con fondo transparente recomendado)
+    - Tamaño: Mínimo 200x200px, máximo 1000x1000px
+    - Peso: Máximo 500KB
+    - Proporción: Preferiblemente cuadrado o rectangular (máx 2:1)
+  </ParamField>
+  
+  ---
+  
+  ## Configuración Regional
+  
+  <ParamField path="regional.zona_horaria" type="select" default="America/Guayaquil">
+    Zona horaria del sistema
+    
+    **Opciones**:
+    - `America/Guayaquil` - Ecuador Continental (UTC-5)
+    - `Pacific/Galapagos` - Galápagos (UTC-6)
+    
+    <Note>
+      Todas las fechas y horas del sistema se mostrarán según esta zona horaria.
+    </Note>
+  </ParamField>
+  
+  <ParamField path="regional.idioma" type="select" default="es">
+    Idioma predeterminado del sistema
+    
+    **Opciones**:
+    - `es` - Español
+    - `qu` - Kichwa
+    - `en` - Inglés (limitado)
+  </ParamField>
+  
+  <ParamField path="regional.formato_fecha" type="select" default="DD/MM/YYYY">
+    Formato de visualización de fechas
+    
+    **Opciones**:
+    - `DD/MM/YYYY` - 31/12/2026
+    - `DD-MM-YYYY` - 31-12-2026
+    - `YYYY-MM-DD` - 2026-12-31 (ISO)
+  </ParamField>
+  
+  <ParamField path="regional.formato_hora" type="select" default="24h">
+    Formato de visualización de horas
+    
+    **Opciones**:
+    - `24h` - 14:30 (recomendado)
+    - `12h` - 2:30 PM
+  </ParamField>
+  
+  <ParamField path="regional.moneda" type="string" default="USD">
+    Código de moneda según ISO 4217
+    
+    **Ejemplo**: USD (Dólar estadounidense)
+  </ParamField>
+  
+  ---
+  
+  ## Configuración del Calendario Académico
+  
+  <ParamField path="academico.regimen" type="select" required>
+    Régimen académico de la institución
+    
+    **Opciones**:
+    - `semestral` - Dos períodos académicos por año
+    - `trimestral` - Tres períodos académicos por año
+    - `cuatrimestral` - Tres períodos académicos de 4 meses
+  </ParamField>
+  
+  <ParamField path="academico.duracion_periodo" type="number" default="16">
+    Duración de cada período académico en semanas
+    
+    **Rango**: 12-20 semanas (16 semanas es estándar para semestres)
+  </ParamField>
+  
+  <ParamField path="academico.inicio_semestre_1" type="date">
+    Fecha de inicio del primer período académico del año
+    
+    **Ejemplo**: 01/04/2026 (abril - agosto)
+  </ParamField>
+  
+  <ParamField path="academico.inicio_semestre_2" type="date">
+    Fecha de inicio del segundo período académico del año
+    
+    **Ejemplo**: 01/10/2026 (octubre - febrero)
+  </ParamField>
+  
+  <ParamField path="academico.dias_laborables" type="array" default="[1,2,3,4,5]">
+    Días de la semana considerados laborables
+    
+    **Valores**: 0=Domingo, 1=Lunes, 2=Martes, 3=Miércoles, 4=Jueves, 5=Viernes, 6=Sábado
+    
+    **Ejemplo**: `[1,2,3,4,5]` = Lunes a Viernes
+  </ParamField>
+  
+  <ParamField path="academico.horas_credito" type="number" default="16">
+    Número de horas académicas por crédito
+    
+    **Estándar SENESCYT**: 16 horas de docencia + 32 horas autónomas = 48 horas/crédito
+  </ParamField>
+</Accordion>
+
+<Accordion title="Configuración del Módulo Académico">
+  ## Calificaciones y Evaluación
+  
+  <ParamField path="evaluacion.escala_minima" type="number" default="0">
+    Valor mínimo de la escala de calificación
+    
+    **Común**: 0 (escala 0-10) o 0 (escala 0-100)
+  </ParamField>
+  
+  <ParamField path="evaluacion.escala_maxima" type="number" default="10">
+    Valor máximo de la escala de calificación
+    
+    **Opciones comunes**:
+    - `10` - Escala sobre 10 puntos
+    - `100` - Escala sobre 100 puntos
+  </ParamField>
+  
+  <ParamField path="evaluacion.nota_minima_aprobacion" type="number" default="7.0" required>
+    Calificación mínima para aprobar una asignatura
+    
+    **Ejemplo**: 7.0 sobre 10, o 70 sobre 100
+    
+    <Note>
+      Esta configuración afecta el cálculo automático de estados de aprobación/reprobación.
+    </Note>
+  </ParamField>
+  
+  <ParamField path="evaluacion.decimales" type="number" default="2">
+    Número de decimales para redondeo de calificaciones
+    
+    **Rango**: 0-2 (2 decimales es recomendado)
+  </ParamField>
+  
+  <ParamField path="evaluacion.metodo_redondeo" type="select" default="normal">
+    Método de redondeo para calificaciones
+    
+    **Opciones**:
+    - `normal` - Redondeo matemático estándar (≥0.5 redondea hacia arriba)
+    - `up` - Siempre redondear hacia arriba
+    - `down` - Siempre redondear hacia abajo
+    - `truncate` - Truncar decimales sin redondear
+  </ParamField>
+  
+  <ParamField path="evaluacion.permitir_supletorio" type="boolean" default="true">
+    Permitir exámenes supletorios para estudiantes que reprobaron
+    
+    Si se habilita, los estudiantes con calificaciones entre un rango definido pueden rendir un examen supletorio.
+  </ParamField>
+  
+  <ParamField path="evaluacion.rango_supletorio_min" type="number" default="4.0">
+    Calificación mínima para acceder a supletorio
+    
+    **Ejemplo**: 4.0 (estudiantes con 4.0-6.9 pueden rendir supletorio)
+  </ParamField>
+  
+  <ParamField path="evaluacion.rango_supletorio_max" type="number" default="6.9">
+    Calificación máxima para acceder a supletorio
+  </ParamField>
+  
+  <ParamField path="evaluacion.ponderaciones_defecto" type="object">
+    Ponderaciones predeterminadas para componentes de evaluación
+    
+    ```json
+    {
+      "docencia": 40,
+      "practicas": 30,
+      "autonomo": 20,
+      "examen_final": 10
+    }
+    ```
+    
+    <Note>
+      Las ponderaciones deben sumar 100%. Los docentes pueden personalizar estas ponderaciones
+      por asignatura si se habilita la opción correspondiente.
+    </Note>
+  </ParamField>
+  
+  ---
+  
+  ## Matrícula y Registro
+  
+  <ParamField path="matricula.permitir_automatriculacion" type="boolean" default="false">
+    Permitir que los estudiantes realicen su propia matrícula en línea
+    
+    Si se deshabilita, solo el personal administrativo puede matricular estudiantes.
+  </ParamField>
+  
+  <ParamField path="matricula.creditos_minimos" type="number" default="12">
+    Número mínimo de créditos que un estudiante debe matricular por período
+  </ParamField>
+  
+  <ParamField path="matricula.creditos_maximos" type="number" default="21">
+    Número máximo de créditos que un estudiante puede matricular por período
+  </ParamField>
+  
+  <ParamField path="matricula.permitir_excepciones" type="boolean" default="true">
+    Permitir excepciones a los límites de créditos con aprobación especial
+  </ParamField>
+  
+  <ParamField path="matricula.requiere_documentos" type="array">
+    Lista de documentos obligatorios para completar la matrícula
+    
+    **Ejemplo**:
+    ```json
+    [
+      "Cédula de identidad",
+      "Certificado de bachillerato",
+      "Título de bachiller",
+      "Certificado de votación",
+      "Foto tamaño carnet"
+    ]
+    ```
+  </ParamField>
+  
+  <ParamField path="matricula.validez_documentos_dias" type="number" default="90">
+    Días de validez para documentos escaneados antes de requerir actualización
+  </ParamField>
+  
+  ---
+  
+  ## Asistencia
+  
+  <ParamField path="asistencia.porcentaje_minimo" type="number" default="75">
+    Porcentaje mínimo de asistencia requerido para aprobar una asignatura
+    
+    **Ejemplo**: 75% (el estudiante debe asistir al menos 75% de las clases)
+  </ParamField>
+  
+  <ParamField path="asistencia.tolerancia_llegada_tarde" type="number" default="10">
+    Minutos de tolerancia para marcar llegada tarde en lugar de falta
+    
+    **Ejemplo**: 10 minutos (llegadas después de 10 minutos se marcan como falta)
+  </ParamField>
+  
+  <ParamField path="asistencia.metodo_registro" type="select" default="manual">
+    Método predeterminado para registro de asistencia
+    
+    **Opciones**:
+    - `manual` - El docente registra manualmente
+    - `qr` - Código QR escaneado por estudiantes
+    - `biometrico` - Integración con sistema biométrico
+    - `geo` - Geolocalización (para clases virtuales)
+  </ParamField>
+  
+  <ParamField path="asistencia.tiempo_ventana_registro" type="number" default="15">
+    Tiempo en minutos que los estudiantes tienen para registrar su asistencia
+    
+    **Ejemplo**: 15 (los estudiantes deben marcar asistencia en los primeros 15 minutos de clase)
+  </ParamField>
+</Accordion>
+
+<Accordion title="Configuración del Módulo Administrativo">
+  ## Gestión de Personal
+  
+  <ParamField path="personal.tipos_contrato" type="array">
+    Tipos de contratos disponibles para el personal
+    
+    **Ejemplo**:
+    ```json
+    [
+      "Nombramiento permanente",
+      "Contrato ocasional",
+      "Contrato de servicios profesionales",
+      "Pasantías"
+    ]
+    ```
+  </ParamField>
+  
+  <ParamField path="personal.categorias_docente" type="array">
+    Categorías de escalafón docente según normativa LOES
+    
+    **Estándar SENESCYT**:
+    ```json
+    [
+      "Titular Principal",
+      "Titular Agregado",
+      "Titular Auxiliar",
+      "No Titular (Ocasional)",
+      "No Titular (Honorario)",
+      "Invitado"
+    ]
+    ```
+  </ParamField>
+  
+  <ParamField path="personal.requiere_evaluacion" type="boolean" default="true">
+    Requerir evaluación periódica del desempeño docente
+  </ParamField>
+  
+  <ParamField path="personal.frecuencia_evaluacion" type="select" default="semestral">
+    Frecuencia de evaluación del desempeño
+    
+    **Opciones**:
+    - `semestral` - Cada semestre
+    - `anual` - Una vez al año
+    - `bianual` - Cada dos años
+  </ParamField>
+  
+  ---
+  
+  ## Gestión Financiera
+  
+  <ParamField path="financiero.moneda" type="string" default="USD">
+    Moneda utilizada para transacciones financieras
+  </ParamField>
+  
+  <ParamField path="financiero.metodos_pago" type="array">
+    Métodos de pago aceptados
+    
+    **Ejemplo**:
+    ```json
+    [
+      "Efectivo",
+      "Transferencia bancaria",
+      "Tarjeta de crédito/débito",
+      "PayPhone",
+      "Datafast"
+    ]
+    ```
+  </ParamField>
+  
+  <ParamField path="financiero.plazo_pago_dias" type="number" default="30">
+    Días de plazo para pago de matrículas y pensiones
+  </ParamField>
+  
+  <ParamField path="financiero.aplicar_intereses" type="boolean" default="true">
+    Aplicar intereses por pagos tardíos
+  </ParamField>
+  
+  <ParamField path="financiero.tasa_interes_mensual" type="number" default="1.5">
+    Tasa de interés mensual por mora (porcentaje)
+    
+    **Ejemplo**: 1.5 (1.5% de interés mensual)
+  </ParamField>
+  
+  <ParamField path="financiero.permitir_becas" type="boolean" default="true">
+    Habilitar sistema de becas y descuentos
+  </ParamField>
+  
+  <ParamField path="financiero.tipos_beca" type="array">
+    Tipos de becas disponibles
+    
+    **Ejemplo**:
+    ```json
+    [
+      "Excelencia académica (100%)",
+      "Mérito académico (50%)",
+      "Socioeconómica (25-75%)",
+      "Pueblos y nacionalidades (50%)",
+      "Deportiva (50%)",
+      "Familiar (10%)"
+    ]
+    ```
+  </ParamField>
+  
+  ---
+  
+  ## Inventario y Activos
+  
+  <ParamField path="inventario.activar_modulo" type="boolean" default="true">
+    Activar módulo de gestión de inventario
+  </ParamField>
+  
+  <ParamField path="inventario.categorias" type="array">
+    Categorías de activos e inventario
+    
+    **Ejemplo**:
+    ```json
+    [
+      "Equipos de cómputo",
+      "Mobiliario",
+      "Material didáctico",
+      "Equipos de laboratorio",
+      "Vehículos",
+      "Biblioteca"
+    ]
+    ```
+  </ParamField>
+  
+  <ParamField path="inventario.requiere_codigo_barras" type="boolean" default="true">
+    Requerir código de barras/QR para cada activo
+  </ParamField>
+  
+  <ParamField path="inventario.frecuencia_inventario" type="select" default="anual">
+    Frecuencia de auditoría de inventario
+    
+    **Opciones**:
+    - `trimestral`
+    - `semestral`
+    - `anual`
+  </ParamField>
+</Accordion>
+
+<Accordion title="Configuración de Notificaciones">
+  ## Correo Electrónico
+  
+  <ParamField path="notificaciones.email.activado" type="boolean" default="true">
+    Activar notificaciones por correo electrónico
+  </ParamField>
+  
+  <ParamField path="notificaciones.email.smtp_host" type="string" required>
+    Servidor SMTP para envío de correos
+    
+    **Ejemplo**: smtp.gmail.com, smtp.office365.com
+  </ParamField>
+  
+  <ParamField path="notificaciones.email.smtp_port" type="number" default="587">
+    Puerto SMTP
+    
+    **Puertos comunes**:
+    - `587` - STARTTLS (recomendado)
+    - `465` - SSL/TLS
+    - `25` - No seguro (no recomendado)
+  </ParamField>
+  
+  <ParamField path="notificaciones.email.smtp_seguro" type="boolean" default="true">
+    Utilizar conexión segura (TLS/SSL)
+  </ParamField>
+  
+  <ParamField path="notificaciones.email.remitente_nombre" type="string">
+    Nombre que aparecerá como remitente
+    
+    **Ejemplo**: UIAN EC Sistema
+  </ParamField>
+  
+  <ParamField path="notificaciones.email.remitente_email" type="string" required>
+    Dirección de correo del remitente
+    
+    **Ejemplo**: notificaciones@uian-ec.edu.ec
+  </ParamField>
+  
+  <ParamField path="notificaciones.email.email_respuesta" type="string">
+    Dirección para respuestas (Reply-To)
+    
+    **Ejemplo**: soporte@uian-ec.edu.ec
+  </ParamField>
+  
+  ---
+  
+  ## Tipos de Notificaciones
+  
+  Configure qué eventos generan notificaciones automáticas:
+  
+  <ParamField path="notificaciones.eventos.nueva_matricula" type="boolean" default="true">
+    Notificar cuando un estudiante completa su matrícula
+    
+    **Destinatarios**: Estudiante, Coordinador de carrera
+  </ParamField>
+  
+  <ParamField path="notificaciones.eventos.calificaciones_publicadas" type="boolean" default="true">
+    Notificar cuando se publican calificaciones de una asignatura
+    
+    **Destinatarios**: Estudiantes matriculados
+  </ParamField>
+  
+  <ParamField path="notificaciones.eventos.asistencia_baja" type="boolean" default="true">
+    Notificar cuando la asistencia de un estudiante cae por debajo del mínimo
+    
+    **Destinatarios**: Estudiante, Tutor académico
+  </ParamField>
+  
+  <ParamField path="notificaciones.eventos.pago_pendiente" type="boolean" default="true">
+    Recordatorios de pagos pendientes
+    
+    **Destinatarios**: Estudiante, Representante económico
+  </ParamField>
+  
+  <ParamField path="notificaciones.eventos.documentos_pendientes" type="boolean" default="true">
+    Notificar sobre documentos pendientes de entrega
+    
+    **Destinatarios**: Estudiante
+  </ParamField>
+  
+  <ParamField path="notificaciones.eventos.cambio_horario" type="boolean" default="true">
+    Notificar cambios en horarios de clases
+    
+    **Destinatarios**: Estudiantes y docentes afectados
+  </ParamField>
+  
+  ---
+  
+  ## Plantillas de Correo
+  
+  <Note>
+    Puede personalizar las plantillas de correo en **Administración** → **Plantillas de Notificaciones**.
+    Las plantillas soportan variables dinámicas como `{{nombre_estudiante}}`, `{{nombre_asignatura}}`, etc.
+  </Note>
+  
+  Plantillas predeterminadas disponibles:
+  
+  - Confirmación de matrícula
+  - Publicación de calificaciones
+  - Alerta de asistencia baja
+  - Recordatorio de pago
+  - Solicitud de documentos
+  - Cambio de horario
+  - Recuperación de contraseña
+  - Creación de cuenta
+  
+  ---
+  
+  ## Notificaciones SMS (Opcional)
+  
+  <ParamField path="notificaciones.sms.activado" type="boolean" default="false">
+    Activar notificaciones por SMS
+    
+    Requiere integración con proveedor de SMS.
+  </ParamField>
+  
+  <ParamField path="notificaciones.sms.proveedor" type="select">
+    Proveedor de servicio SMS
+    
+    **Opciones**:
+    - `twilio` - Twilio
+    - `aws_sns` - Amazon SNS
+    - `local` - Proveedor local de Ecuador
+  </ParamField>
+  
+  <ParamField path="notificaciones.sms.eventos_habilitados" type="array">
+    Eventos que generan notificaciones SMS
+    
+    **Recomendado**: Solo eventos críticos para evitar costos excesivos
+    
+    ```json
+    [
+      "pago_vencido",
+      "suspensión_academica",
+      "convocatoria_urgente"
+    ]
+    ```
+  </ParamField>
+</Accordion>
+
+<Accordion title="Configuración de Integraciones">
+  ## Integración SENESCYT
+  
+  <ParamField path="integraciones.senescyt.activado" type="boolean" default="false">
+    Activar integración con sistemas SENESCYT
+  </ParamField>
+  
+  <ParamField path="integraciones.senescyt.api_url" type="string">
+    URL del API de SENESCYT
+    
+    **Ejemplo**: https://api.senescyt.gob.ec/v1
+  </ParamField>
+  
+  <ParamField path="integraciones.senescyt.api_key" type="string">
+    Clave API proporcionada por SENESCYT
+    
+    <Warning>
+      Esta clave es confidencial. No la comparta con personal no autorizado.
+    </Warning>
+  </ParamField>
+  
+  <ParamField path="integraciones.senescyt.sincronizacion_automatica" type="boolean" default="false">
+    Sincronizar datos automáticamente con SENESCYT
+  </ParamField>
+  
+  <ParamField path="integraciones.senescyt.frecuencia_sincronizacion" type="select" default="mensual">
+    Frecuencia de sincronización automática
+    
+    **Opciones**:
+    - `diaria`
+    - `semanal`
+    - `mensual`
+    - `semestral`
+  </ParamField>
+  
+  ---
+  
+  ## Integración con Plataformas de Aprendizaje
+  
+  <ParamField path="integraciones.lms.activado" type="boolean" default="false">
+    Activar integración con plataforma LMS (Moodle, Canvas, etc.)
+  </ParamField>
+  
+  <ParamField path="integraciones.lms.plataforma" type="select">
+    Plataforma de aprendizaje utilizada
+    
+    **Opciones**:
+    - `moodle` - Moodle
+    - `canvas` - Canvas LMS
+    - `blackboard` - Blackboard
+    - `google_classroom` - Google Classroom
+  </ParamField>
+  
+  <ParamField path="integraciones.lms.url_base" type="string">
+    URL de la plataforma LMS
+    
+    **Ejemplo**: https://aulas.uian-ec.edu.ec
+  </ParamField>
+  
+  <ParamField path="integraciones.lms.sincronizar_matriculas" type="boolean" default="true">
+    Sincronizar matrículas automáticamente con el LMS
+  </ParamField>
+  
+  <ParamField path="integraciones.lms.sincronizar_calificaciones" type="boolean" default="false">
+    Importar calificaciones desde el LMS
+    
+    <Note>
+      Si se activa, las calificaciones del LMS se importarán automáticamente al sistema.
+      Esto puede sobrescribir calificaciones ingresadas manualmente.
+    </Note>
+  </ParamField>
+  
+  ---
+  
+  ## Integración con Sistemas de Pago
+  
+  <ParamField path="integraciones.pagos.pasarela" type="select">
+    Pasarela de pago en línea
+    
+    **Opciones**:
+    - `payphone` - PayPhone Ecuador
+    - `datafast` - Datafast
+    - `placetopay` - PlacetoPay
+    - `paypal` - PayPal
+    - `stripe` - Stripe
+  </ParamField>
+  
+  <ParamField path="integraciones.pagos.modo" type="select" default="sandbox">
+    Modo de operación de la pasarela
+    
+    **Opciones**:
+    - `sandbox` - Modo de pruebas
+    - `production` - Modo de producción
+    
+    <Warning>
+      Use modo sandbox para pruebas. Solo cambie a producción cuando esté completamente configurado y probado.
+    </Warning>
+  </ParamField>
+  
+  <ParamField path="integraciones.pagos.merchant_id" type="string">
+    ID de comercio proporcionado por la pasarela
+  </ParamField>
+  
+  <ParamField path="integraciones.pagos.secret_key" type="string">
+    Clave secreta de la pasarela de pago
+    
+    <Warning>
+      Mantenga esta clave completamente confidencial.
+    </Warning>
+  </ParamField>
+  
+  ---
+  
+  ## Integración con Sistemas Biométricos
+  
+  <ParamField path="integraciones.biometrico.activado" type="boolean" default="false">
+    Activar integración con sistema de control biométrico
+  </ParamField>
+  
+  <ParamField path="integraciones.biometrico.tipo" type="select">
+    Tipo de sistema biométrico
+    
+    **Opciones**:
+    - `huella_digital` - Lector de huella digital
+    - `facial` - Reconocimiento facial
+    - `iris` - Reconocimiento de iris
+    - `tarjeta_rfid` - Tarjeta RFID
+  </ParamField>
+  
+  <ParamField path="integraciones.biometrico.api_url" type="string">
+    URL del API del sistema biométrico
+  </ParamField>
+  
+  <ParamField path="integraciones.biometrico.sincronizar_asistencia" type="boolean" default="true">
+    Sincronizar registros de asistencia desde el sistema biométrico
+  </ParamField>
+</Accordion>
+
+<Accordion title="Configuración de Reportes">
+  ## Reportes Automáticos
+  
+  <ParamField path="reportes.programados.activado" type="boolean" default="true">
+    Activar generación automática de reportes programados
+  </ParamField>
+  
+  <ParamField path="reportes.programados.destinatarios_defecto" type="array">
+    Lista de correos electrónicos que recibirán reportes automáticos
+    
+    **Ejemplo**:
+    ```json
+    [
+      "rectoria@uian-ec.edu.ec",
+      "vicerrectoria@uian-ec.edu.ec",
+      "secretaria.general@uian-ec.edu.ec"
+    ]
+    ```
+  </ParamField>
+  
+  ---
+  
+  ## Tipos de Reportes
+  
+  <ParamField path="reportes.semanal.activado" type="boolean" default="true">
+    Generar reporte semanal de actividades
+    
+    **Incluye**:
+    - Nuevas matrículas
+    - Asistencia general
+    - Pagos recibidos
+    - Incidencias
+  </ParamField>
+  
+  <ParamField path="reportes.semanal.dia_envio" type="select" default="lunes">
+    Día de la semana para envío del reporte semanal
+  </ParamField>
+  
+  <ParamField path="reportes.mensual.activado" type="boolean" default="true">
+    Generar reporte mensual consolidado
+    
+    **Incluye**:
+    - Estadísticas académicas
+    - Informe financiero
+    - Indicadores de gestión
+    - Análisis de tendencias
+  </ParamField>
+  
+  <ParamField path="reportes.mensual.dia_envio" type="number" default="1">
+    Día del mes para envío del reporte (1-28)
+  </ParamField>
+  
+  <ParamField path="reportes.semestral.activado" type="boolean" default="true">
+    Generar reporte semestral completo
+    
+    **Incluye**:
+    - Resultados académicos por carrera
+    - Tasas de aprobación/deserción
+    - Informe financiero detallado
+    - Evaluación docente
+    - Cumplimiento de objetivos
+  </ParamField>
+  
+  ---
+  
+  ## Formato y Presentación
+  
+  <ParamField path="reportes.formato_defecto" type="select" default="pdf">
+    Formato predeterminado para generación de reportes
+    
+    **Opciones**:
+    - `pdf` - PDF (recomendado para reportes oficiales)
+    - `excel` - Excel (.xlsx)
+    - `csv` - CSV
+    - `html` - HTML
+  </ParamField>
+  
+  <ParamField path="reportes.incluir_graficos" type="boolean" default="true">
+    Incluir gráficos y visualizaciones en los reportes
+  </ParamField>
+  
+  <ParamField path="reportes.marca_agua" type="boolean" default="true">
+    Incluir marca de agua institucional en reportes PDF
+  </ParamField>
+  
+  <ParamField path="reportes.firma_digital" type="boolean" default="false">
+    Firmar digitalmente los reportes oficiales
+    
+    Requiere certificado digital válido configurado.
+  </ParamField>
+</Accordion>
+
+---
+
+## Guardar Configuración
+
+Después de realizar cambios en cualquier sección:
+
+1. Revise cuidadosamente todas las configuraciones modificadas
+2. Haga clic en **Guardar Cambios** al final de cada sección
+3. Algunos cambios pueden requerir reiniciar servicios del sistema
+
+<Warning>
+  **Cambios que Requieren Reinicio**
+  
+  Los siguientes cambios requieren reiniciar el servicio de aplicación:
+  - Cambios en configuración de base de datos
+  - Modificaciones en zona horaria
+  - Cambios en configuración de correo SMTP
+  - Actualizaciones de integraciones externas
+  
+  El sistema le notificará si es necesario reiniciar.
+</Warning>
+
+---
+
+## Exportar/Importar Configuración
+
+Puede exportar la configuración completa del sistema para respaldos o replicación:
+
+```bash
+# Exportar configuración actual
+cd /var/www/uian-ec
+npm run config:export -- --output=/ruta/backup/config-$(date +%Y%m%d).json
+
+# Importar configuración desde archivo
+npm run config:import -- --input=/ruta/backup/config-20260304.json
+```
+
+<Note>
+  Las credenciales sensibles (contraseñas, claves API) se excluyen de la exportación por seguridad.
+  Deberán configurarse manualmente después de importar.
+</Note>
+
+---
+
+## Recursos Adicionales
+
+- [Seguridad y Control de Acceso](/admin/security)
+- [Guía de Configuración Inicial](/admin/setup)
+- [Gestión de Usuarios](/features/user-management)

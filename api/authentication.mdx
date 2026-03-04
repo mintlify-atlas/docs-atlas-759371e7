@@ -1,0 +1,580 @@
+---
+title: 'Autenticación'
+description: 'Métodos de autenticación y mejores prácticas de seguridad para la API de UIAN EC'
+icon: 'key'
+---
+
+## Introducción
+
+La API de UIAN EC utiliza múltiples métodos de autenticación para garantizar la seguridad de los datos y el acceso controlado a los recursos del sistema. Todos los endpoints de la API requieren autenticación, excepto los endpoints públicos específicamente designados.
+
+<Warning>
+  Nunca comparta sus credenciales de API o tokens de acceso. Mantenga sus claves seguras y rotelas regularmente.
+</Warning>
+
+## Métodos de Autenticación
+
+<Tabs>
+  <Tab title="API Key">
+    Las claves API son el método más simple para autenticarse. Son ideales para integraciones servidor-a-servidor.
+
+    ### Características
+    - Fácil de implementar
+    - Sin expiración automática
+    - Ideal para scripts y servicios backend
+    - Permisos configurables por clave
+
+    ### Uso
+    Incluya la clave API en el encabezado `X-API-Key` de cada solicitud:
+
+    ```http
+    X-API-Key: uian_live_1234567890abcdef1234567890abcdef
+    ```
+  </Tab>
+
+  <Tab title="OAuth 2.0">
+    OAuth 2.0 es el método recomendado para aplicaciones que actúan en nombre de usuarios.
+
+    ### Características
+    - Tokens de acceso con expiración
+    - Tokens de actualización (refresh tokens)
+    - Ámbitos (scopes) granulares de permisos
+    - Ideal para aplicaciones web y móviles
+
+    ### Flujos Soportados
+    - **Authorization Code**: Para aplicaciones web con backend
+    - **Client Credentials**: Para aplicaciones servidor-a-servidor
+    - **Refresh Token**: Para renovar tokens expirados
+  </Tab>
+
+  <Tab title="JWT">
+    JSON Web Tokens para autenticación stateless con sesiones de usuario.
+
+    ### Características
+    - Tokens firmados y verificables
+    - Información de usuario incluida en el token
+    - Expiración configurable
+    - Sin necesidad de almacenamiento en servidor
+
+    ### Uso
+    Incluya el token JWT en el encabezado `Authorization` con el esquema `Bearer`:
+
+    ```http
+    Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+    ```
+  </Tab>
+</Tabs>
+
+## Obtener Credenciales de API
+
+<Steps>
+  <Step title="Acceder al Panel de Administración">
+    Inicie sesión en el sistema UIAN EC con sus credenciales administrativas y navegue a la sección "Configuración de API".
+  </Step>
+
+  <Step title="Crear una Nueva Aplicación">
+    Haga clic en "Nueva Aplicación" y proporcione:
+    - **Nombre de la aplicación**: Identificador descriptivo
+    - **Tipo de aplicación**: Web, Móvil, o Servidor
+    - **URL de redirección**: Para aplicaciones OAuth (opcional)
+    - **Permisos requeridos**: Seleccione los ámbitos necesarios
+  </Step>
+
+  <Step title="Generar Credenciales">
+    El sistema generará:
+    - **Client ID**: Identificador público de la aplicación
+    - **Client Secret**: Clave secreta (guárdela de forma segura)
+    - **API Key**: Para autenticación simple (si aplica)
+  </Step>
+
+  <Step title="Configurar su Aplicación">
+    Utilice las credenciales generadas en su aplicación. Almacénelas de forma segura usando variables de entorno o un gestor de secretos.
+  </Step>
+</Steps>
+
+## Autenticación con API Key
+
+### Configuración
+
+Incluya su API Key en el encabezado `X-API-Key` de todas las solicitudes:
+
+<CodeGroup>
+```bash cURL
+curl -X GET "https://api.uian-ec.edu.ec/v1/users" \
+  -H "X-API-Key: uian_live_1234567890abcdef1234567890abcdef" \
+  -H "Content-Type: application/json"
+```
+
+```javascript JavaScript
+const axios = require('axios');
+
+const api = axios.create({
+  baseURL: 'https://api.uian-ec.edu.ec/v1',
+  headers: {
+    'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef',
+    'Content-Type': 'application/json'
+  }
+});
+
+// Realizar solicitud
+api.get('/users')
+  .then(response => {
+    console.log(response.data);
+  })
+  .catch(error => {
+    console.error('Error:', error.response.data);
+  });
+```
+
+```python Python
+import requests
+
+API_KEY = 'uian_live_1234567890abcdef1234567890abcdef'
+BASE_URL = 'https://api.uian-ec.edu.ec/v1'
+
+headers = {
+    'X-API-Key': API_KEY,
+    'Content-Type': 'application/json'
+}
+
+# Realizar solicitud
+response = requests.get(f'{BASE_URL}/users', headers=headers)
+
+if response.status_code == 200:
+    data = response.json()
+    print(data)
+else:
+    print(f'Error: {response.status_code}')
+    print(response.json())
+```
+</CodeGroup>
+
+## Autenticación OAuth 2.0
+
+### Flujo Authorization Code
+
+Este flujo es ideal para aplicaciones web que tienen un componente de backend.
+
+<Steps>
+  <Step title="Redirigir al Usuario">
+    Redirija al usuario al endpoint de autorización:
+
+    ```http
+    GET https://api.uian-ec.edu.ec/oauth/authorize?
+      client_id=YOUR_CLIENT_ID&
+      redirect_uri=https://your-app.com/callback&
+      response_type=code&
+      scope=users:read courses:read grades:write&
+      state=RANDOM_STRING
+    ```
+  </Step>
+
+  <Step title="Usuario Autoriza la Aplicación">
+    El usuario inicia sesión y autoriza los permisos solicitados. Luego es redirigido a su URL de callback con un código de autorización:
+
+    ```http
+    https://your-app.com/callback?code=AUTH_CODE&state=RANDOM_STRING
+    ```
+  </Step>
+
+  <Step title="Intercambiar Código por Token">
+    Su backend intercambia el código de autorización por un token de acceso:
+
+    <CodeGroup>
+    ```bash cURL
+    curl -X POST "https://api.uian-ec.edu.ec/oauth/token" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "grant_type": "authorization_code",
+        "code": "AUTH_CODE",
+        "client_id": "YOUR_CLIENT_ID",
+        "client_secret": "YOUR_CLIENT_SECRET",
+        "redirect_uri": "https://your-app.com/callback"
+      }'
+    ```
+
+    ```javascript JavaScript
+    const response = await fetch('https://api.uian-ec.edu.ec/oauth/token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        grant_type: 'authorization_code',
+        code: authCode,
+        client_id: process.env.CLIENT_ID,
+        client_secret: process.env.CLIENT_SECRET,
+        redirect_uri: 'https://your-app.com/callback'
+      })
+    });
+
+    const tokens = await response.json();
+    console.log(tokens);
+    ```
+
+    ```python Python
+    import requests
+
+    response = requests.post(
+        'https://api.uian-ec.edu.ec/oauth/token',
+        json={
+            'grant_type': 'authorization_code',
+            'code': auth_code,
+            'client_id': os.environ['CLIENT_ID'],
+            'client_secret': os.environ['CLIENT_SECRET'],
+            'redirect_uri': 'https://your-app.com/callback'
+        }
+    )
+
+    tokens = response.json()
+    print(tokens)
+    ```
+    </CodeGroup>
+  </Step>
+
+  <Step title="Usar el Token de Acceso">
+    Utilice el token de acceso en el encabezado `Authorization`:
+
+    ```http
+    Authorization: Bearer ACCESS_TOKEN
+    ```
+  </Step>
+</Steps>
+
+### Respuesta del Token
+
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type": "Bearer",
+  "expires_in": 3600,
+  "refresh_token": "8xLOxBtZp8...",
+  "scope": "users:read courses:read grades:write"
+}
+```
+
+### Renovar Token (Refresh Token Flow)
+
+Cuando el token de acceso expire, use el refresh token para obtener uno nuevo:
+
+<CodeGroup>
+```bash cURL
+curl -X POST "https://api.uian-ec.edu.ec/oauth/token" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "grant_type": "refresh_token",
+    "refresh_token": "8xLOxBtZp8...",
+    "client_id": "YOUR_CLIENT_ID",
+    "client_secret": "YOUR_CLIENT_SECRET"
+  }'
+```
+
+```javascript JavaScript
+const response = await fetch('https://api.uian-ec.edu.ec/oauth/token', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    grant_type: 'refresh_token',
+    refresh_token: refreshToken,
+    client_id: process.env.CLIENT_ID,
+    client_secret: process.env.CLIENT_SECRET
+  })
+});
+
+const newTokens = await response.json();
+```
+
+```python Python
+response = requests.post(
+    'https://api.uian-ec.edu.ec/oauth/token',
+    json={
+        'grant_type': 'refresh_token',
+        'refresh_token': refresh_token,
+        'client_id': os.environ['CLIENT_ID'],
+        'client_secret': os.environ['CLIENT_SECRET']
+    }
+)
+
+new_tokens = response.json()
+```
+</CodeGroup>
+
+## Ámbitos de Permisos (Scopes)
+
+Los ámbitos definen los permisos granulares que una aplicación puede solicitar:
+
+| Ámbito | Descripción |
+|--------|-------------|
+| `users:read` | Leer información de usuarios |
+| `users:write` | Crear y actualizar usuarios |
+| `users:delete` | Eliminar usuarios |
+| `courses:read` | Leer información de cursos |
+| `courses:write` | Crear y actualizar cursos |
+| `enrollments:read` | Leer matrículas |
+| `enrollments:write` | Gestionar matrículas |
+| `grades:read` | Leer calificaciones |
+| `grades:write` | Registrar y modificar calificaciones |
+| `reports:read` | Acceder a reportes y analíticas |
+| `admin:all` | Acceso administrativo completo |
+
+<Note>
+  Solicite solo los ámbitos que su aplicación necesita. Los usuarios pueden denegar permisos excesivos.
+</Note>
+
+## Mejores Prácticas de Seguridad
+
+<Warning>
+  Siga estas mejores prácticas para mantener su integración segura:
+</Warning>
+
+### 1. Almacenamiento Seguro de Credenciales
+
+```javascript Incorrecto ❌
+// NUNCA hardcodee las credenciales en el código
+const API_KEY = 'uian_live_1234567890abcdef';
+```
+
+```javascript Correcto ✅
+// Use variables de entorno
+const API_KEY = process.env.UIAN_API_KEY;
+```
+
+### 2. Use HTTPS Siempre
+
+Todas las solicitudes deben hacerse a través de HTTPS. Las solicitudes HTTP serán rechazadas.
+
+### 3. Rotación Regular de Credenciales
+
+- Rote las API Keys cada 90 días
+- Implemente un sistema de rotación sin tiempo de inactividad
+- Revoque inmediatamente las credenciales comprometidas
+
+### 4. Principio de Mínimo Privilegio
+
+Solicite solo los permisos necesarios para su caso de uso:
+
+```javascript Incorrecto ❌
+// Solicitar acceso admin cuando solo necesita leer
+scope: 'admin:all'
+```
+
+```javascript Correcto ✅
+// Solicitar solo los permisos necesarios
+scope: 'users:read courses:read'
+```
+
+### 5. Validación de Tokens
+
+Siempre valide la expiración y firma de los tokens JWT:
+
+```javascript JavaScript
+const jwt = require('jsonwebtoken');
+
+function validateToken(token) {
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    
+    // Verificar expiración
+    if (decoded.exp < Date.now() / 1000) {
+      throw new Error('Token expirado');
+    }
+    
+    return decoded;
+  } catch (error) {
+    console.error('Token inválido:', error);
+    return null;
+  }
+}
+```
+
+### 6. Monitoreo y Alertas
+
+- Monitoree el uso de la API en busca de patrones anormales
+- Configure alertas para:
+  - Intentos de autenticación fallidos repetidos
+  - Uso inusual de endpoints sensibles
+  - Exceso de límites de velocidad
+  - Accesos desde ubicaciones no autorizadas
+
+### 7. Manejo Seguro de Errores
+
+No exponga información sensible en mensajes de error:
+
+```javascript Incorrecto ❌
+res.status(401).json({
+  error: 'Invalid API key: uian_live_1234...'
+});
+```
+
+```javascript Correcto ✅
+res.status(401).json({
+  error: 'Credenciales de autenticación inválidas'
+});
+```
+
+## Revocar Credenciales
+
+Si sus credenciales se ven comprometidas, revóquelas inmediatamente:
+
+<Steps>
+  <Step title="Acceder al Panel">
+    Inicie sesión en el panel de administración de UIAN EC.
+  </Step>
+
+  <Step title="Navegar a Aplicaciones">
+    Vaya a "Configuración de API" > "Mis Aplicaciones".
+  </Step>
+
+  <Step title="Revocar Credenciales">
+    Seleccione la aplicación comprometida y haga clic en "Revocar Credenciales".
+  </Step>
+
+  <Step title="Generar Nuevas Credenciales">
+    Genere un nuevo conjunto de credenciales y actualice su aplicación.
+  </Step>
+</Steps>
+
+<Note>
+  La revocación es inmediata. Todos los tokens y API keys asociados dejarán de funcionar.
+</Note>
+
+## Ejemplo Completo de Integración
+
+<CodeGroup>
+```javascript JavaScript (OAuth)
+const express = require('express');
+const axios = require('axios');
+const app = express();
+
+const CLIENT_ID = process.env.UIAN_CLIENT_ID;
+const CLIENT_SECRET = process.env.UIAN_CLIENT_SECRET;
+const REDIRECT_URI = 'https://your-app.com/callback';
+
+// Ruta de inicio de autorización
+app.get('/login', (req, res) => {
+  const authUrl = `https://api.uian-ec.edu.ec/oauth/authorize?` +
+    `client_id=${CLIENT_ID}&` +
+    `redirect_uri=${REDIRECT_URI}&` +
+    `response_type=code&` +
+    `scope=users:read courses:read&` +
+    `state=${generateRandomState()}`;
+  
+  res.redirect(authUrl);
+});
+
+// Callback de OAuth
+app.get('/callback', async (req, res) => {
+  const { code } = req.query;
+  
+  try {
+    // Intercambiar código por token
+    const tokenResponse = await axios.post(
+      'https://api.uian-ec.edu.ec/oauth/token',
+      {
+        grant_type: 'authorization_code',
+        code,
+        client_id: CLIENT_ID,
+        client_secret: CLIENT_SECRET,
+        redirect_uri: REDIRECT_URI
+      }
+    );
+    
+    const { access_token, refresh_token } = tokenResponse.data;
+    
+    // Guardar tokens de forma segura
+    // (usar sesión, base de datos, etc.)
+    
+    // Usar el token para hacer solicitudes
+    const userResponse = await axios.get(
+      'https://api.uian-ec.edu.ec/v1/users/me',
+      {
+        headers: {
+          'Authorization': `Bearer ${access_token}`
+        }
+      }
+    );
+    
+    res.json(userResponse.data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.listen(3000);
+```
+
+```python Python (API Key)
+import os
+import requests
+from typing import Optional, Dict, Any
+
+class UIANClient:
+    def __init__(self, api_key: str):
+        self.api_key = api_key
+        self.base_url = 'https://api.uian-ec.edu.ec/v1'
+        self.session = requests.Session()
+        self.session.headers.update({
+            'X-API-Key': api_key,
+            'Content-Type': 'application/json'
+        })
+    
+    def _request(
+        self,
+        method: str,
+        endpoint: str,
+        data: Optional[Dict[str, Any]] = None,
+        params: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
+        url = f'{self.base_url}/{endpoint}'
+        
+        response = self.session.request(
+            method=method,
+            url=url,
+            json=data,
+            params=params
+        )
+        
+        response.raise_for_status()
+        return response.json()
+    
+    def get_users(self, page: int = 1, page_size: int = 20):
+        return self._request(
+            'GET',
+            'users',
+            params={'page': page, 'pageSize': page_size}
+        )
+    
+    def get_user(self, user_id: str):
+        return self._request('GET', f'users/{user_id}')
+    
+    def create_user(self, user_data: Dict[str, Any]):
+        return self._request('POST', 'users', data=user_data)
+
+# Uso
+api_key = os.environ['UIAN_API_KEY']
+client = UIANClient(api_key)
+
+# Obtener usuarios
+users = client.get_users(page=1, page_size=50)
+print(users)
+
+# Crear usuario
+new_user = client.create_user({
+    'nombre': 'María',
+    'apellido': 'González',
+    'email': 'maria.gonzalez@example.com',
+    'rol': 'estudiante'
+})
+print(new_user)
+```
+</CodeGroup>
+
+## Soporte
+
+Si tiene problemas con la autenticación o necesita ayuda, contacte a soporte técnico en:
+
+- **Email**: api-support@uian-ec.edu.ec
+- **Portal de Soporte**: https://soporte.uian-ec.edu.ec
+- **Documentación**: https://docs.uian-ec.edu.ec

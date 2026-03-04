@@ -1,0 +1,584 @@
+---
+title: 'Configuración Inicial del Sistema'
+description: 'Guía completa para la instalación y configuración inicial de UIAN EC'
+icon: 'rocket'
+---
+
+## Descripción General
+
+Esta guía le ayudará a instalar y configurar UIAN EC desde cero. Siga cuidadosamente cada paso para asegurar una implementación exitosa del sistema.
+
+<Warning>
+  **Requisitos Previos Obligatorios**
+  
+  Antes de comenzar la instalación, asegúrese de que su servidor cumple con los siguientes requisitos mínimos:
+  
+  - **Sistema Operativo**: Ubuntu 20.04 LTS o superior / CentOS 8+
+  - **Procesador**: 4 núcleos mínimo (8 núcleos recomendado)
+  - **RAM**: 8 GB mínimo (16 GB recomendado para producción)
+  - **Almacenamiento**: 100 GB SSD mínimo
+  - **Base de Datos**: PostgreSQL 14+ o MySQL 8.0+
+  - **Servidor Web**: Nginx 1.18+ o Apache 2.4+
+  - **Runtime**: Node.js 18 LTS o superior
+  - **PHP**: 8.1 o superior (si aplica)
+</Warning>
+
+## Requisitos del Sistema
+
+### Hardware
+
+| Componente | Mínimo | Recomendado | Producción |
+|------------|--------|-------------|------------|
+| CPU | 4 cores | 8 cores | 16 cores |
+| RAM | 8 GB | 16 GB | 32 GB |
+| Almacenamiento | 100 GB SSD | 250 GB SSD | 500 GB SSD |
+| Ancho de Banda | 100 Mbps | 500 Mbps | 1 Gbps |
+
+### Software
+
+- **Base de Datos**: PostgreSQL 14.0 o superior (recomendado) o MySQL 8.0+
+- **Servidor Web**: Nginx 1.18+ (recomendado) o Apache 2.4+
+- **Runtime**: Node.js 18 LTS
+- **Control de Versiones**: Git 2.30+
+- **Certificado SSL**: Let's Encrypt o certificado válido
+- **Correo Electrónico**: Servidor SMTP configurado
+
+### Puertos Requeridos
+
+```bash
+# Puertos que deben estar abiertos en el firewall
+80/tcp   # HTTP (redirige a HTTPS)
+443/tcp  # HTTPS
+5432/tcp # PostgreSQL (solo acceso local/VPN)
+22/tcp   # SSH (solo IPs autorizadas)
+```
+
+---
+
+## Instalación y Despliegue
+
+<Steps>
+  <Step title="Preparar el Servidor">
+    Actualice el sistema operativo e instale las dependencias base:
+    
+    <CodeGroup>
+    ```bash Ubuntu/Debian
+    # Actualizar repositorios y paquetes
+    sudo apt update && sudo apt upgrade -y
+    
+    # Instalar dependencias del sistema
+    sudo apt install -y curl wget git build-essential nginx postgresql-14 \
+      postgresql-contrib certbot python3-certbot-nginx
+    
+    # Configurar firewall
+    sudo ufw allow 22/tcp
+    sudo ufw allow 80/tcp
+    sudo ufw allow 443/tcp
+    sudo ufw enable
+    ```
+    
+    ```bash CentOS/RHEL
+    # Actualizar sistema
+    sudo dnf update -y
+    
+    # Instalar repositorios EPEL
+    sudo dnf install -y epel-release
+    
+    # Instalar dependencias
+    sudo dnf install -y curl wget git gcc-c++ make nginx postgresql14-server \
+      postgresql14-contrib certbot python3-certbot-nginx
+    
+    # Configurar firewall
+    sudo firewall-cmd --permanent --add-service=http
+    sudo firewall-cmd --permanent --add-service=https
+    sudo firewall-cmd --permanent --add-service=ssh
+    sudo firewall-cmd --reload
+    ```
+    </CodeGroup>
+  </Step>
+  
+  <Step title="Instalar Node.js">
+    Instale Node.js 18 LTS usando nvm (recomendado):
+    
+    ```bash
+    # Instalar nvm
+    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
+    
+    # Recargar configuración del shell
+    source ~/.bashrc
+    
+    # Instalar Node.js 18 LTS
+    nvm install 18
+    nvm use 18
+    nvm alias default 18
+    
+    # Verificar instalación
+    node --version  # Debe mostrar v18.x.x
+    npm --version   # Debe mostrar 9.x.x o superior
+    ```
+  </Step>
+  
+  <Step title="Configurar Base de Datos">
+    Configure PostgreSQL para UIAN EC:
+    
+    ```bash
+    # Iniciar servicio de PostgreSQL
+    sudo systemctl start postgresql
+    sudo systemctl enable postgresql
+    
+    # Crear usuario y base de datos
+    sudo -u postgres psql << EOF
+    CREATE USER uian_admin WITH PASSWORD 'su_contraseña_segura';
+    CREATE DATABASE uian_ec OWNER uian_admin;
+    GRANT ALL PRIVILEGES ON DATABASE uian_ec TO uian_admin;
+    \q
+    EOF
+    
+    # Configurar acceso local (editar /etc/postgresql/14/main/pg_hba.conf)
+    # Añadir: local   uian_ec   uian_admin   md5
+    
+    # Reiniciar PostgreSQL
+    sudo systemctl restart postgresql
+    ```
+    
+    <Warning>
+      Cambie `su_contraseña_segura` por una contraseña robusta que incluya:
+      - Al menos 16 caracteres
+      - Mayúsculas y minúsculas
+      - Números y símbolos especiales
+      - Sin palabras del diccionario
+    </Warning>
+  </Step>
+  
+  <Step title="Descargar e Instalar UIAN EC">
+    Clone el repositorio e instale las dependencias:
+    
+    <CodeGroup>
+    ```bash Producción
+    # Crear directorio de aplicación
+    sudo mkdir -p /var/www/uian-ec
+    sudo chown $USER:$USER /var/www/uian-ec
+    
+    # Clonar repositorio (reemplazar con URL real)
+    cd /var/www
+    git clone https://github.com/your-org/uian-ec.git
+    cd uian-ec
+    
+    # Instalar dependencias de producción
+    npm ci --only=production
+    
+    # Compilar aplicación
+    npm run build
+    ```
+    
+    ```bash Desarrollo
+    # Crear directorio de desarrollo
+    mkdir -p ~/projects/uian-ec
+    cd ~/projects/uian-ec
+    
+    # Clonar repositorio
+    git clone https://github.com/your-org/uian-ec.git .
+    
+    # Instalar todas las dependencias
+    npm install
+    
+    # Iniciar en modo desarrollo
+    npm run dev
+    ```
+    
+    ```bash Docker
+    # Crear directorio del proyecto
+    mkdir -p ~/uian-ec && cd ~/uian-ec
+    
+    # Descargar docker-compose.yml
+    wget https://raw.githubusercontent.com/your-org/uian-ec/main/docker-compose.yml
+    
+    # Iniciar contenedores
+    docker-compose up -d
+    
+    # Ver logs
+    docker-compose logs -f
+    ```
+    </CodeGroup>
+  </Step>
+  
+  <Step title="Configurar Variables de Entorno">
+    Cree el archivo de configuración `.env`:
+    
+    ```bash
+    # Copiar plantilla de configuración
+    cp .env.example .env
+    
+    # Editar configuración
+    nano .env
+    ```
+    
+    Contenido del archivo `.env`:
+    
+    ```bash .env
+    # Configuración de la Aplicación
+    NODE_ENV=production
+    APP_NAME="UIAN EC"
+    APP_URL=https://uian-ec.edu.ec
+    PORT=3000
+    
+    # Base de Datos
+    DB_TYPE=postgresql
+    DB_HOST=localhost
+    DB_PORT=5432
+    DB_NAME=uian_ec
+    DB_USER=uian_admin
+    DB_PASSWORD=su_contraseña_segura
+    DB_SSL=true
+    
+    # Seguridad
+    JWT_SECRET=genere_una_clave_aleatoria_de_64_caracteres
+    SESSION_SECRET=genere_otra_clave_aleatoria_de_64_caracteres
+    ENCRYPTION_KEY=clave_de_encriptacion_de_32_caracteres
+    
+    # Correo Electrónico
+    SMTP_HOST=smtp.gmail.com
+    SMTP_PORT=587
+    SMTP_SECURE=false
+    SMTP_USER=notificaciones@uian-ec.edu.ec
+    SMTP_PASSWORD=contraseña_smtp
+    SMTP_FROM="UIAN EC Sistema" <notificaciones@uian-ec.edu.ec>
+    
+    # Almacenamiento
+    STORAGE_TYPE=local  # local, s3, azure
+    UPLOAD_PATH=/var/www/uian-ec/uploads
+    MAX_FILE_SIZE=10485760  # 10MB en bytes
+    
+    # Logs
+    LOG_LEVEL=info
+    LOG_PATH=/var/www/uian-ec/logs
+    ```
+    
+    Para generar claves secretas seguras:
+    
+    ```bash
+    # Generar JWT_SECRET
+    openssl rand -base64 64 | tr -d "\n" && echo
+    
+    # Generar SESSION_SECRET
+    openssl rand -base64 64 | tr -d "\n" && echo
+    
+    # Generar ENCRYPTION_KEY (32 caracteres)
+    openssl rand -base64 32 | tr -d "\n" && echo
+    ```
+  </Step>
+  
+  <Step title="Ejecutar Migraciones de Base de Datos">
+    Inicialice el esquema de la base de datos:
+    
+    ```bash
+    # Ejecutar migraciones
+    npm run migrate
+    
+    # Verificar migraciones aplicadas
+    npm run migrate:status
+    
+    # (Opcional) Cargar datos de ejemplo para desarrollo
+    npm run seed
+    ```
+    
+    Si encuentra errores, puede revertir las migraciones:
+    
+    ```bash
+    # Revertir última migración
+    npm run migrate:rollback
+    
+    # Revertir todas las migraciones
+    npm run migrate:rollback:all
+    ```
+  </Step>
+  
+  <Step title="Configurar Nginx">
+    Configure Nginx como proxy inverso:
+    
+    ```nginx /etc/nginx/sites-available/uian-ec
+    upstream uian_backend {
+        server 127.0.0.1:3000;
+        keepalive 64;
+    }
+    
+    server {
+        listen 80;
+        listen [::]:80;
+        server_name uian-ec.edu.ec www.uian-ec.edu.ec;
+        
+        # Redirigir HTTP a HTTPS
+        return 301 https://$server_name$request_uri;
+    }
+    
+    server {
+        listen 443 ssl http2;
+        listen [::]:443 ssl http2;
+        server_name uian-ec.edu.ec www.uian-ec.edu.ec;
+        
+        # Certificados SSL (se configurarán con certbot)
+        ssl_certificate /etc/letsencrypt/live/uian-ec.edu.ec/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/uian-ec.edu.ec/privkey.pem;
+        
+        # Configuración SSL segura
+        ssl_protocols TLSv1.2 TLSv1.3;
+        ssl_ciphers HIGH:!aNULL:!MD5;
+        ssl_prefer_server_ciphers on;
+        
+        # Archivos estáticos
+        location /uploads {
+            alias /var/www/uian-ec/uploads;
+            expires 30d;
+            add_header Cache-Control "public, immutable";
+        }
+        
+        location /static {
+            alias /var/www/uian-ec/public;
+            expires 1y;
+            add_header Cache-Control "public, immutable";
+        }
+        
+        # Proxy a la aplicación
+        location / {
+            proxy_pass http://uian_backend;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection 'upgrade';
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_cache_bypass $http_upgrade;
+            
+            # Timeouts
+            proxy_connect_timeout 60s;
+            proxy_send_timeout 60s;
+            proxy_read_timeout 60s;
+        }
+        
+        # Límites de tamaño de subida
+        client_max_body_size 10M;
+    }
+    ```
+    
+    Habilitar el sitio:
+    
+    ```bash
+    # Crear enlace simbólico
+    sudo ln -s /etc/nginx/sites-available/uian-ec /etc/nginx/sites-enabled/
+    
+    # Verificar configuración
+    sudo nginx -t
+    
+    # Recargar Nginx
+    sudo systemctl reload nginx
+    ```
+  </Step>
+  
+  <Step title="Obtener Certificado SSL">
+    Configure SSL con Let's Encrypt:
+    
+    ```bash
+    # Obtener certificado SSL
+    sudo certbot --nginx -d uian-ec.edu.ec -d www.uian-ec.edu.ec
+    
+    # Verificar renovación automática
+    sudo certbot renew --dry-run
+    
+    # El certificado se renovará automáticamente cada 60 días
+    ```
+  </Step>
+  
+  <Step title="Configurar Servicio Systemd">
+    Cree un servicio systemd para gestionar la aplicación:
+    
+    ```ini /etc/systemd/system/uian-ec.service
+    [Unit]
+    Description=UIAN EC Management System
+    Documentation=https://docs.uian-ec.edu.ec
+    After=network.target postgresql.service
+    
+    [Service]
+    Type=simple
+    User=www-data
+    Group=www-data
+    WorkingDirectory=/var/www/uian-ec
+    Environment="NODE_ENV=production"
+    ExecStart=/usr/bin/node /var/www/uian-ec/dist/server.js
+    Restart=on-failure
+    RestartSec=10
+    StandardOutput=syslog
+    StandardError=syslog
+    SyslogIdentifier=uian-ec
+    
+    # Límites de recursos
+    LimitNOFILE=65536
+    
+    [Install]
+    WantedBy=multi-user.target
+    ```
+    
+    Habilitar e iniciar el servicio:
+    
+    ```bash
+    # Recargar configuración de systemd
+    sudo systemctl daemon-reload
+    
+    # Habilitar inicio automático
+    sudo systemctl enable uian-ec
+    
+    # Iniciar servicio
+    sudo systemctl start uian-ec
+    
+    # Verificar estado
+    sudo systemctl status uian-ec
+    
+    # Ver logs en tiempo real
+    sudo journalctl -u uian-ec -f
+    ```
+  </Step>
+</Steps>
+
+---
+
+## Configuración Inicial
+
+### Crear Cuenta de Administrador
+
+Una vez que el sistema esté en funcionamiento, cree la primera cuenta de administrador:
+
+<Steps>
+  <Step title="Acceder a la Interfaz de Configuración Inicial">
+    Navegue a `https://su-dominio.edu.ec/setup` en su navegador.
+    
+    <Note>
+      Esta página solo estará disponible cuando no existan usuarios administradores en el sistema.
+      Después de crear el primer administrador, esta ruta se deshabilitará automáticamente.
+    </Note>
+  </Step>
+  
+  <Step title="Completar Información del Administrador">
+    Complete el formulario con la siguiente información:
+    
+    - **Nombre completo**: Nombre del administrador principal
+    - **Correo electrónico**: Dirección de correo institucional
+    - **Nombre de usuario**: Identificador único (ej: admin.sistema)
+    - **Contraseña**: Contraseña segura (mínimo 12 caracteres)
+    - **Confirmar contraseña**: Repetir contraseña
+    
+    <Warning>
+      Use una contraseña extremadamente segura para la cuenta de administrador:
+      - Mínimo 16 caracteres
+      - Combinación de mayúsculas, minúsculas, números y símbolos
+      - No reutilizar contraseñas de otros sistemas
+      - Considere usar un gestor de contraseñas
+    </Warning>
+  </Step>
+  
+  <Step title="Configurar Información Institucional">
+    En la misma pantalla, configure los datos básicos de la institución:
+    
+    - **Nombre de la institución**: Universidad Intercultural Amawtay Wasi
+    - **Código SENESCYT**: Código oficial asignado por SENESCYT
+    - **RUC**: Número de RUC de la institución
+    - **Dirección**: Dirección física completa
+    - **Teléfono**: Número de contacto principal
+    - **Correo institucional**: Correo oficial de contacto
+    - **Sitio web**: URL del sitio web institucional
+  </Step>
+  
+  <Step title="Configurar Parámetros Académicos Básicos">
+    Defina los parámetros académicos fundamentales:
+    
+    - **Modalidades de estudio**: Presencial, Semipresencial, En línea
+    - **Régimen académico**: Semestral o Trimestral
+    - **Duración del período**: Número de semanas
+    - **Escala de calificación**: Escala de 0-10 o 0-100
+    - **Nota mínima aprobatoria**: Ej: 7.0 sobre 10
+  </Step>
+  
+  <Step title="Finalizar Configuración">
+    Haga clic en "Completar Configuración Inicial".
+    
+    El sistema:
+    - Creará la cuenta de administrador
+    - Guardará la configuración institucional
+    - Generará las estructuras base de datos
+    - Redirigirá al panel de administración
+  </Step>
+</Steps>
+
+### Alternativa: Crear Administrador por CLI
+
+Si prefiere crear el administrador mediante línea de comandos:
+
+```bash
+# Acceder al directorio de la aplicación
+cd /var/www/uian-ec
+
+# Ejecutar comando de creación de administrador
+npm run admin:create
+
+# Seguir las instrucciones interactivas
+# O crear directamente con parámetros:
+npm run admin:create -- \
+  --email admin@uian-ec.edu.ec \
+  --username admin.sistema \
+  --name "Administrador del Sistema" \
+  --password "ContraseñaSegura123!"
+```
+
+---
+
+## Verificación de la Instalación
+
+Después de completar la instalación, verifique que todos los componentes funcionen correctamente:
+
+```bash
+# Verificar estado de servicios
+sudo systemctl status uian-ec
+sudo systemctl status postgresql
+sudo systemctl status nginx
+
+# Verificar conectividad de base de datos
+psql -h localhost -U uian_admin -d uian_ec -c "SELECT version();"
+
+# Verificar logs de la aplicación
+sudo journalctl -u uian-ec --since "10 minutes ago"
+
+# Verificar certificado SSL
+curl -I https://su-dominio.edu.ec
+
+# Probar endpoint de salud
+curl https://su-dominio.edu.ec/api/health
+```
+
+### Checklist de Verificación
+
+- [ ] Servidor web Nginx respondiendo en puerto 443 (HTTPS)
+- [ ] Certificado SSL válido y configurado
+- [ ] Base de datos PostgreSQL accesible
+- [ ] Aplicación Node.js ejecutándose sin errores
+- [ ] Cuenta de administrador creada exitosamente
+- [ ] Inicio de sesión funcional
+- [ ] Envío de correos electrónicos operativo
+- [ ] Carga de archivos funcionando
+- [ ] Logs del sistema generándose correctamente
+
+---
+
+## Próximos Pasos
+
+Una vez completada la instalación inicial:
+
+1. **Configure las opciones del sistema** en [Configuración del Sistema](/admin/configuration)
+2. **Revise las políticas de seguridad** en [Seguridad y Control de Acceso](/admin/security)
+3. **Configure copias de seguridad automáticas** para proteger los datos
+4. **Cree roles y permisos** según la estructura organizacional
+5. **Configure las notificaciones** y plantillas de correo
+6. **Importe datos existentes** si está migrando desde otro sistema
+
+<Note>
+  Si encuentra problemas durante la instalación, consulte la sección de solución de problemas
+  en nuestra documentación o contacte al soporte técnico.
+</Note>

@@ -1,0 +1,871 @@
+---
+title: 'Guía para Administradores'
+description: 'Guía completa de administración del sistema UIAN EC para gestión académica y administrativa'
+icon: 'user-gear'
+---
+
+# Guía para Administradores
+
+Esta guía proporciona información detallada sobre la administración, configuración y monitoreo del sistema UIAN EC.
+
+## Introducción a la Administración del Sistema
+
+Como administrador del sistema UIAN EC, usted tiene acceso a funcionalidades avanzadas para:
+
+- Configurar parámetros institucionales
+- Gestionar usuarios y permisos
+- Administrar períodos académicos
+- Generar reportes institucionales
+- Monitorear el rendimiento del sistema
+- Gestionar datos maestros
+
+<Note>
+  Los administradores tienen acceso completo al sistema. Utilice sus privilegios con responsabilidad y siguiendo las políticas de seguridad institucionales.
+</Note>
+
+## Áreas de Administración
+
+<CardGroup cols={2}>
+  <Card title="Gestión de Usuarios" icon="users" href="#gestión-de-usuarios-y-permisos">
+    Administración de cuentas, roles y permisos de acceso.
+  </Card>
+  
+  <Card title="Configuración Académica" icon="book-open" href="#configuración-académica">
+    Períodos, mallas curriculares, materias y horarios.
+  </Card>
+  
+  <Card title="Reportes Institucionales" icon="chart-bar" href="#generación-de-reportes">
+    Reportes estadísticos, analíticos y de cumplimiento.
+  </Card>
+  
+  <Card title="Monitoreo del Sistema" icon="monitor-heart-rate" href="#monitoreo-del-sistema">
+    Supervisión de rendimiento, logs y auditoría.
+  </Card>
+  
+  <Card title="Datos Maestros" icon="database" href="#gestión-de-datos-maestros">
+    Catálogos, parámetros y configuraciones base.
+  </Card>
+  
+  <Card title="Seguridad" icon="shield-check" href="#seguridad-y-respaldos">
+    Respaldos, seguridad y políticas de acceso.
+  </Card>
+</CardGroup>
+
+## Gestión de Usuarios y Permisos
+
+### Creación de Usuarios
+
+<Steps>
+  <Step title="Acceda al módulo de usuarios">
+    Vaya a **Administración** > **Usuarios** > **Nuevo Usuario**.
+  </Step>
+  
+  <Step title="Complete información básica">
+    Ingrese:
+    - Nombre completo
+    - Número de identificación (cédula/pasaporte)
+    - Correo electrónico institucional
+    - Tipo de usuario (Estudiante, Profesor, Administrativo)
+  </Step>
+  
+  <Step title="Asigne credenciales">
+    - Genere usuario automático o personalizado
+    - Establezca contraseña temporal
+    - Active opción de cambio obligatorio en primer acceso
+  </Step>
+  
+  <Step title="Configure roles y permisos">
+    Asigne roles según las funciones del usuario:
+    - Estudiante
+    - Profesor
+    - Coordinador Académico
+    - Administrador
+    - Personal Administrativo
+  </Step>
+  
+  <Step title="Active la cuenta">
+    Marque la cuenta como activa y guarde los cambios.
+  </Step>
+  
+  <Step title="Notifique al usuario">
+    El sistema envía automáticamente las credenciales al correo registrado.
+  </Step>
+</Steps>
+
+<Tip>
+  Para crear múltiples usuarios simultáneamente, utilice la función de **Carga Masiva** con plantilla Excel.
+</Tip>
+
+### Gestión de Roles y Permisos
+
+<Tabs>
+  <Tab title="Roles Predefinidos">
+    El sistema incluye roles estándar:
+    
+    | Rol | Descripción | Permisos Principales |
+    |-----|-------------|----------------------|
+    | **Super Administrador** | Control total del sistema | Todos los permisos |
+    | **Administrador Académico** | Gestión académica | Períodos, mallas, inscripciones |
+    | **Coordinador** | Gestión de carrera/departamento | Cursos, profesores, estudiantes |
+    | **Profesor** | Docencia | Cursos asignados, calificaciones, asistencia |
+    | **Estudiante** | Usuario final | Consultas, inscripción, materiales |
+    | **Secretaría** | Gestión administrativa | Certificados, reportes, consultas |
+  </Tab>
+  
+  <Tab title="Roles Personalizados">
+    ### Crear Roles Personalizados
+    
+    <Steps>
+      <Step title="Acceda a roles">
+        Vaya a **Administración** > **Roles y Permisos** > **Nuevo Rol**.
+      </Step>
+      
+      <Step title="Defina el rol">
+        - Nombre del rol
+        - Descripción
+        - Nivel jerárquico
+      </Step>
+      
+      <Step title="Configure permisos">
+        Seleccione permisos por módulo:
+        - Académico (lectura, escritura, eliminación)
+        - Usuarios (gestión, consulta)
+        - Reportes (generación, exportación)
+        - Configuración (acceso, modificación)
+      </Step>
+      
+      <Step title="Guarde el rol">
+        El rol estará disponible para asignación inmediata.
+      </Step>
+    </Steps>
+  </Tab>
+  
+  <Tab title="Asignación de Permisos">
+    ### Asignar Permisos Especiales
+    
+    Para usuarios que requieren accesos específicos:
+    
+    <Steps>
+      <Step title="Seleccione el usuario">
+        Busque y seleccione el usuario en **Administración** > **Usuarios**.
+      </Step>
+      
+      <Step title="Acceda a permisos">
+        Haga clic en **Editar** > pestaña **Permisos**.
+      </Step>
+      
+      <Step title="Configure permisos adicionales">
+        - Marque/desmarque permisos específicos
+        - Establezca restricciones temporales si aplica
+        - Limite acceso a facultades/carreras específicas
+      </Step>
+      
+      <Step title="Documente los cambios">
+        Agregue justificación en el campo de observaciones.
+      </Step>
+      
+      <Step title="Guarde los cambios">
+        Los permisos se aplican inmediatamente.
+      </Step>
+    </Steps>
+    
+    <Warning>
+      Documente todos los permisos especiales otorgados. Las auditorías de seguridad requieren justificación de accesos privilegiados.
+    </Warning>
+  </Tab>
+</Tabs>
+
+### Gestión de Cuentas
+
+<Steps>
+  <Step title="Bloquear/Desbloquear cuentas">
+    Para cuentas comprometidas o inactivas, use las opciones de bloqueo temporal o permanente.
+  </Step>
+  
+  <Step title="Restablecer contraseñas">
+    Genere contraseñas temporales cuando los usuarios no puedan acceder.
+  </Step>
+  
+  <Step title="Auditar actividad">
+    Revise el log de actividad de usuarios sospechosos o para investigaciones.
+  </Step>
+  
+  <Step title="Desactivar cuentas">
+    Al finalizar vínculo institucional, desactive (no elimine) las cuentas para preservar histórico.
+  </Step>
+</Steps>
+
+## Configuración Académica
+
+### Gestión de Períodos Académicos
+
+<Steps>
+  <Step title="Cree un nuevo período">
+    Vaya a **Académico** > **Períodos Académicos** > **Nuevo Período**.
+  </Step>
+  
+  <Step title="Configure información básica">
+    - Nombre del período (ej: "2026-1", "Abril-Agosto 2026")
+    - Tipo: Regular, Intensivo, Verano
+    - Modalidad: Presencial, Virtual, Híbrida
+    - Fechas de inicio y fin
+  </Step>
+  
+  <Step title="Establezca fechas críticas">
+    Configure fechas para:
+    - Inscripciones ordinarias
+    - Inscripciones extraordinarias
+    - Período de ajustes
+    - Inicio de clases
+    - Parciales (1, 2, 3)
+    - Exámenes finales
+    - Mejoramiento
+    - Cierre de período
+  </Step>
+  
+  <Step title="Configure parámetros académicos">
+    - Número mínimo/máximo de créditos por estudiante
+    - Porcentaje mínimo de asistencia
+    - Nota mínima de aprobación
+    - Reglas de prerrequisitos
+  </Step>
+  
+  <Step title="Active el período">
+    Marque como período activo cuando esté listo para inscripciones.
+  </Step>
+</Steps>
+
+<Note>
+  Solo puede haber un período activo para inscripciones a la vez. El sistema previene conflictos automáticamente.
+</Note>
+
+### Administración de Mallas Curriculares
+
+<Steps>
+  <Step title="Acceda a mallas curriculares">
+    Vaya a **Académico** > **Mallas Curriculares**.
+  </Step>
+  
+  <Step title="Cree o edite malla">
+    Seleccione la carrera y versión de la malla curricular.
+  </Step>
+  
+  <Step title="Configure niveles y materias">
+    Para cada nivel (semestre):
+    - Agregue materias obligatorias
+    - Configure materias optativas
+    - Establezca prerrequisitos
+    - Defina número de créditos
+    - Asigne componentes (teórico, práctico, autónomo)
+  </Step>
+  
+  <Step title="Valide coherencia">
+    El sistema verifica:
+    - Total de créditos por nivel y carrera
+    - Cadenas de prerrequisitos válidas
+    - Distribución equilibrada de carga
+  </Step>
+  
+  <Step title="Apruebe la malla">
+    Marque como aprobada para que esté disponible para inscripciones.
+  </Step>
+</Steps>
+
+### Configuración de Cursos y Secciones
+
+<Tabs>
+  <Tab title="Apertura de Cursos">
+    <Steps>
+      <Step title="Seleccione período y carrera">
+        En **Académico** > **Apertura de Cursos**, elija el período académico.
+      </Step>
+      
+      <Step title="Seleccione materias a ofertar">
+        De la malla curricular, marque las materias que se dictarán.
+      </Step>
+      
+      <Step title="Configure número de secciones">
+        Para cada materia, establezca:
+        - Número de secciones (A, B, C...)
+        - Cupo máximo por sección
+        - Cupo mínimo para apertura
+      </Step>
+      
+      <Step title="Genere cursos">
+        El sistema crea automáticamente los cursos con sus códigos únicos.
+      </Step>
+    </Steps>
+  </Tab>
+  
+  <Tab title="Asignación de Profesores">
+    <Steps>
+      <Step title="Acceda a asignaciones">
+        Vaya a **Académico** > **Asignación Docente**.
+      </Step>
+      
+      <Step title="Seleccione el curso">
+        Busque por materia, código o sección.
+      </Step>
+      
+      <Step title="Asigne profesor">
+        - Seleccione el docente del listado
+        - El sistema verifica disponibilidad horaria
+        - Confirme la asignación
+      </Step>
+      
+      <Step title="Configure colaboradores">
+        Si aplica, agregue profesores asistentes o auxiliares.
+      </Step>
+    </Steps>
+    
+    <Tip>
+      El sistema previene conflictos de horario automáticamente, alertando si un profesor tiene clases simultáneas.
+    </Tip>
+  </Tab>
+  
+  <Tab title="Configuración de Horarios">
+    <Steps>
+      <Step title="Acceda a horarios">
+        En el curso, seleccione **Configurar Horario**.
+      </Step>
+      
+      <Step title="Agregue sesiones">
+        Para cada sesión semanal:
+        - Día de la semana
+        - Hora de inicio y fin
+        - Aula/laboratorio
+        - Tipo de sesión (teórica, práctica, laboratorio)
+      </Step>
+      
+      <Step title="Verifique disponibilidad">
+        El sistema valida:
+        - Disponibilidad del aula
+        - Capacidad del aula vs. estudiantes inscritos
+        - Conflictos de horario
+      </Step>
+      
+      <Step title="Publique el horario">
+        Una vez configurado, publique para que estudiantes lo visualicen.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Gestión de Datos Maestros
+
+### Catálogos del Sistema
+
+Administre los datos base que utiliza el sistema:
+
+<CardGroup cols={2}>
+  <Card title="Facultades y Carreras" icon="building-columns">
+    Estructura organizacional académica de la institución.
+  </Card>
+  
+  <Card title="Materias" icon="book">
+    Catálogo completo de asignaturas disponibles.
+  </Card>
+  
+  <Card title="Aulas y Espacios" icon="door-open">
+    Infraestructura física y capacidades.
+  </Card>
+  
+  <Card title="Parámetros del Sistema" icon="sliders">
+    Configuraciones globales y reglas de negocio.
+  </Card>
+</CardGroup>
+
+### Configuración de Parámetros
+
+Acceda a **Administración** > **Parámetros del Sistema**:
+
+- **Académicos**: Notas mínimas, porcentajes de asistencia, límites de créditos
+- **Inscripciones**: Reglas de inscripción, fechas límite, validaciones
+- **Calificaciones**: Escalas de notas, ponderaciones, reglas de mejoramiento
+- **Sistema**: Sesión timeout, tamaño máximo de archivos, notificaciones
+
+<Warning>
+  Los cambios en parámetros académicos durante un período activo pueden afectar procesos en curso. Realice cambios solo en coordinación con las autoridades académicas.
+</Warning>
+
+## Generación de Reportes
+
+### Reportes Institucionales
+
+<Tabs>
+  <Tab title="Reportes Académicos">
+    <Steps>
+      <Step title="Acceda a reportes">
+        Vaya a **Reportes** > **Académicos**.
+      </Step>
+      
+      <Step title="Seleccione tipo de reporte">
+        - Matrícula por carrera/período
+        - Rendimiento académico
+        - Tasas de aprobación/deserción
+        - Distribución de calificaciones
+        - Estadísticas de asistencia
+      </Step>
+      
+      <Step title="Configure filtros">
+        Establezca:
+        - Período académico
+        - Facultad/carrera
+        - Nivel/semestre
+        - Rango de fechas
+      </Step>
+      
+      <Step title="Genere el reporte">
+        Visualice resultados y exporte en PDF, Excel o CSV.
+      </Step>
+    </Steps>
+  </Tab>
+  
+  <Tab title="Reportes Administrativos">
+    Reportes disponibles:
+    
+    - **Nómina de estudiantes**: Listados por carrera, nivel, estado
+    - **Carga docente**: Distribución de horas y cursos por profesor
+    - **Uso de infraestructura**: Ocupación de aulas y laboratorios
+    - **Certificaciones emitidas**: Control de documentos generados
+    - **Usuarios del sistema**: Actividad y estadísticas de uso
+  </Tab>
+  
+  <Tab title="Reportes Financieros">
+    <Steps>
+      <Step title="Seleccione reporte financiero">
+        Opciones:
+        - Pagos y aranceles por período
+        - Deudores y morosidad
+        - Proyección de ingresos
+        - Becas y descuentos aplicados
+      </Step>
+      
+      <Step title="Configure parámetros">
+        Establezca período, tipo de arancel, estado de pago.
+      </Step>
+      
+      <Step title="Genere y exporte">
+        Los reportes financieros incluyen totales, subtotales y gráficos.
+      </Step>
+    </Steps>
+    
+    <Note>
+      Los reportes financieros requieren permisos especiales. Solo usuarios autorizados pueden acceder a información económica.
+    </Note>
+  </Tab>
+  
+  <Tab title="Reportes Personalizados">
+    ### Crear Reportes Personalizados
+    
+    <Steps>
+      <Step title="Use el generador de reportes">
+        Acceda a **Reportes** > **Generador Personalizado**.
+      </Step>
+      
+      <Step title="Seleccione fuentes de datos">
+        Elija las tablas y campos a incluir:
+        - Estudiantes
+        - Materias
+        - Calificaciones
+        - Asistencia
+        - Otros módulos
+      </Step>
+      
+      <Step title="Configure filtros y agrupaciones">
+        - Establezca condiciones de filtrado
+        - Defina agrupaciones y totales
+        - Agregue cálculos personalizados
+      </Step>
+      
+      <Step title="Diseñe el formato">
+        - Seleccione columnas visibles
+        - Ordene campos
+        - Configure formato de exportación
+      </Step>
+      
+      <Step title="Guarde el reporte">
+        Guarde la configuración para reutilizarla en el futuro.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+### Programación de Reportes Automáticos
+
+<Steps>
+  <Step title="Configure reporte programado">
+    Seleccione un reporte y active **Programación Automática**.
+  </Step>
+  
+  <Step title="Establezca frecuencia">
+    - Diaria, semanal, mensual, trimestral
+    - Día y hora de generación
+    - Período de vigencia
+  </Step>
+  
+  <Step title="Configure destinatarios">
+    Agregue correos electrónicos que recibirán el reporte automáticamente.
+  </Step>
+  
+  <Step title="Active la programación">
+    El sistema generará y enviará el reporte según la configuración establecida.
+  </Step>
+</Steps>
+
+## Monitoreo del Sistema
+
+### Dashboard de Administración
+
+El panel principal muestra indicadores clave:
+
+- **Usuarios activos**: Sesiones actuales y estadísticas de uso
+- **Rendimiento**: Tiempo de respuesta, uso de recursos
+- **Alertas**: Errores, advertencias, eventos críticos
+- **Almacenamiento**: Uso de disco y base de datos
+- **Tareas programadas**: Estado de procesos automáticos
+
+### Logs y Auditoría
+
+<Steps>
+  <Step title="Acceda a logs del sistema">
+    Vaya a **Administración** > **Logs y Auditoría**.
+  </Step>
+  
+  <Step title="Filtre eventos">
+    Busque por:
+    - Tipo de evento (login, modificación, eliminación)
+    - Usuario específico
+    - Módulo del sistema
+    - Rango de fechas
+  </Step>
+  
+  <Step title="Analice la actividad">
+    Revise detalles de cada evento:
+    - Usuario que ejecutó la acción
+    - Fecha y hora exacta
+    - Tipo de operación
+    - Datos antes/después del cambio
+    - Dirección IP
+  </Step>
+  
+  <Step title="Exporte para análisis">
+    Descargue logs para análisis detallado o conservación legal.
+  </Step>
+</Steps>
+
+<Tip>
+  Configure alertas automáticas para eventos críticos como intentos fallidos de login, cambios en permisos o eliminación de datos importantes.
+</Tip>
+
+### Monitoreo de Rendimiento
+
+Supervise la salud del sistema:
+
+- **Uso de CPU y Memoria**: Gráficos en tiempo real
+- **Conexiones a base de datos**: Activas vs. disponibles
+- **Tiempo de respuesta**: Por módulo y funcionalidad
+- **Errores del sistema**: Frecuencia y tipos
+- **Tráfico de red**: Ancho de banda utilizado
+
+<Warning>
+  Si el uso de recursos supera el 80% sostenidamente, considere optimización o escalamiento del sistema.
+</Warning>
+
+## Seguridad y Respaldos
+
+### Políticas de Seguridad
+
+<Steps>
+  <Step title="Configure políticas de contraseñas">
+    Establezca requisitos:
+    - Longitud mínima
+    - Complejidad (mayúsculas, números, símbolos)
+    - Tiempo de expiración
+    - Historial (evitar reutilización)
+  </Step>
+  
+  <Step title="Establezca políticas de sesión">
+    - Tiempo de inactividad antes de cierre automático
+    - Número de sesiones simultáneas permitidas
+    - Bloqueo por intentos fallidos
+  </Step>
+  
+  <Step title="Configure autenticación de dos factores">
+    Active 2FA para usuarios con permisos administrativos.
+  </Step>
+  
+  <Step title="Establezca listas de IPs">
+    Configure listas blancas/negras para control de acceso por ubicación.
+  </Step>
+</Steps>
+
+### Gestión de Respaldos
+
+<Tabs>
+  <Tab title="Respaldos Automáticos">
+    Configure respaldos programados:
+    
+    <Steps>
+      <Step title="Acceda a configuración de respaldos">
+        Vaya a **Administración** > **Respaldos** > **Configuración**.
+      </Step>
+      
+      <Step title="Configure frecuencia">
+        - **Respaldo completo**: Semanal
+        - **Respaldo incremental**: Diario
+        - **Respaldo de transacciones**: Continuo
+      </Step>
+      
+      <Step title="Establezca retención">
+        Defina por cuánto tiempo conservar respaldos:
+        - Diarios: 7 días
+        - Semanales: 4 semanas
+        - Mensuales: 12 meses
+        - Anuales: Permanente
+      </Step>
+      
+      <Step title="Configure ubicación de almacenamiento">
+        - Almacenamiento local
+        - Nube (Amazon S3, Google Cloud, Azure)
+        - Servidor secundario
+      </Step>
+    </Steps>
+  </Tab>
+  
+  <Tab title="Respaldo Manual">
+    Para crear respaldos inmediatos:
+    
+    <Steps>
+      <Step title="Inicie respaldo manual">
+        Vaya a **Respaldos** > **Nuevo Respaldo Manual**.
+      </Step>
+      
+      <Step title="Seleccione tipo">
+        - Completo (toda la base de datos)
+        - Parcial (módulos específicos)
+        - Archivos (documentos y materiales)
+      </Step>
+      
+      <Step title="Agregue descripción">
+        Documente el motivo del respaldo manual.
+      </Step>
+      
+      <Step title="Ejecute el respaldo">
+        Monitoree el progreso hasta completarse.
+      </Step>
+    </Steps>
+    
+    <Tip>
+      Realice respaldos manuales antes de actualizaciones importantes, migraciones o cambios estructurales en el sistema.
+    </Tip>
+  </Tab>
+  
+  <Tab title="Restauración">
+    ### Restaurar desde Respaldo
+    
+    <Warning>
+      La restauración sobrescribe datos actuales. Realice solo cuando sea absolutamente necesario y con autorización.
+    </Warning>
+    
+    <Steps>
+      <Step title="Acceda a restauración">
+        Vaya a **Respaldos** > **Restaurar**.
+      </Step>
+      
+      <Step title="Seleccione el respaldo">
+        Elija el punto de restauración deseado por fecha y hora.
+      </Step>
+      
+      <Step title="Configure opciones">
+        - Restauración completa o parcial
+        - Módulos a restaurar
+        - Manejo de conflictos
+      </Step>
+      
+      <Step title="Valide antes de ejecutar">
+        Revise el resumen de cambios que se aplicarán.
+      </Step>
+      
+      <Step title="Ejecute la restauración">
+        Confirme y monitoree el proceso hasta completarse.
+      </Step>
+      
+      <Step title="Verifique integridad">
+        Realice pruebas para confirmar que la restauración fue exitosa.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Mantenimiento del Sistema
+
+### Tareas de Mantenimiento Regular
+
+<Steps>
+  <Step title="Limpieza de archivos temporales">
+    **Frecuencia**: Semanal
+    
+    Elimine archivos temporales, caché y logs antiguos para liberar espacio.
+  </Step>
+  
+  <Step title="Optimización de base de datos">
+    **Frecuencia**: Mensual
+    
+    Ejecute optimización de tablas e índices para mantener el rendimiento.
+  </Step>
+  
+  <Step title="Revisión de logs de errores">
+    **Frecuencia**: Semanal
+    
+    Identifique patrones de errores y tome acciones correctivas.
+  </Step>
+  
+  <Step title="Auditoría de seguridad">
+    **Frecuencia**: Mensual
+    
+    Revise permisos, accesos y cumplimiento de políticas de seguridad.
+  </Step>
+  
+  <Step title="Actualización de sistema">
+    **Frecuencia**: Según disponibilidad
+    
+    Aplique parches de seguridad y actualizaciones del sistema.
+  </Step>
+  
+  <Step title="Verificación de respaldos">
+    **Frecuencia**: Mensual
+    
+    Pruebe restauración de respaldos para garantizar su validez.
+  </Step>
+</Steps>
+
+### Actualizaciones del Sistema
+
+<Steps>
+  <Step title="Revise notas de la versión">
+    Lea la documentación de cambios, mejoras y correcciones.
+  </Step>
+  
+  <Step title="Cree respaldo completo">
+    Antes de actualizar, asegure un punto de restauración.
+  </Step>
+  
+  <Step title="Programe ventana de mantenimiento">
+    Coordine con usuarios sobre la interrupción del servicio.
+  </Step>
+  
+  <Step title="Ejecute la actualización">
+    Siga el procedimiento documentado por el proveedor.
+  </Step>
+  
+  <Step title="Valide funcionalidad">
+    Pruebe módulos críticos después de la actualización.
+  </Step>
+  
+  <Step title="Notifique reanudación del servicio">
+    Informe a usuarios cuando el sistema esté disponible nuevamente.
+  </Step>
+</Steps>
+
+<Note>
+  Mantenga un registro detallado de todas las actualizaciones, incluyendo versión anterior, nueva versión, fecha y responsable.
+</Note>
+
+## Mejores Prácticas
+
+<Tip>
+  **Documentación**: Mantenga documentada toda configuración personalizada, parámetros modificados y procedimientos especiales.
+</Tip>
+
+<Tip>
+  **Capacitación**: Asegure que haya personal capacitado de respaldo para tareas críticas de administración.
+</Tip>
+
+<Tip>
+  **Monitoreo proactivo**: No espere a que ocurran problemas. Revise métricas y logs regularmente.
+</Tip>
+
+<Tip>
+  **Seguridad primero**: Aplique principio de menor privilegio. Otorgue solo los permisos necesarios.
+</Tip>
+
+<Tip>
+  **Comunicación**: Mantenga informados a usuarios sobre mantenimientos, actualizaciones y cambios importantes.
+</Tip>
+
+<Tip>
+  **Respaldos verificados**: Un respaldo no probado es un respaldo potencialmente inútil. Verifique periódicamente.
+</Tip>
+
+## Solución de Problemas Avanzados
+
+### Sistema Lento
+
+1. Revise uso de recursos (CPU, memoria, disco)
+2. Identifique consultas lentas en base de datos
+3. Verifique logs por errores repetitivos
+4. Analice número de usuarios concurrentes
+5. Considere limpieza de datos históricos
+6. Evalúe necesidad de escalamiento
+
+### Errores de Base de Datos
+
+1. Revise logs de la base de datos
+2. Verifique integridad referencial
+3. Ejecute reparación de tablas si es necesario
+4. Confirme que hay suficiente espacio en disco
+5. Revise conexiones activas vs. límite configurado
+
+### Problemas de Autenticación Masivos
+
+1. Verifique servicio de autenticación activo
+2. Revise configuración LDAP/Active Directory si aplica
+3. Confirme que servidor de correo funciona (para recuperación)
+4. Revise logs por bloqueos automáticos
+5. Valide certificados SSL si usa HTTPS
+
+## Soporte y Escalamiento
+
+### Contactos de Soporte Técnico
+
+- **Soporte Nivel 1**: soporte@uian-ec.edu.ec | Ext. 150
+- **Soporte Nivel 2**: admin-sistemas@uian-ec.edu.ec | Ext. 151
+- **Soporte Proveedor**: support@uian-system.com
+- **Emergencias**: +593-XX-XXX-XXXX (24/7)
+
+### Escalamiento de Incidentes
+
+<Steps>
+  <Step title="Nivel 1: Soporte Técnico">
+    Problemas de usuarios, configuraciones básicas, consultas.
+  </Step>
+  
+  <Step title="Nivel 2: Administración del Sistema">
+    Problemas de configuración avanzada, rendimiento, integraciones.
+  </Step>
+  
+  <Step title="Nivel 3: Desarrollo/Proveedor">
+    Bugs del sistema, errores de código, requerimientos de desarrollo.
+  </Step>
+  
+  <Step title="Nivel 4: Crítico/Emergencia">
+    Caída del sistema, pérdida de datos, brechas de seguridad.
+  </Step>
+</Steps>
+
+<Warning>
+  Para incidentes de seguridad (brechas, accesos no autorizados, pérdida de datos), active inmediatamente el protocolo de emergencia y notifique a autoridades institucionales.
+</Warning>
+
+## Recursos Adicionales
+
+- **Documentación técnica completa**: Disponible en servidor de documentación interno
+- **Base de conocimiento**: Wiki institucional con soluciones a problemas comunes
+- **Comunidad de administradores**: Foro privado para intercambio de experiencias
+- **Capacitaciones**: Programa trimestral de actualización para administradores
+- **API Documentation**: Para integraciones y desarrollo personalizado
+
+<Note>
+  Este documento se actualiza periódicamente. Versión actual: 2.0 - Marzo 2026
+</Note>

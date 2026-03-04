@@ -1,0 +1,186 @@
+---
+title: 'Gestión de Usuarios y Roles'
+description: 'Sistema completo de administración de usuarios, roles y permisos'
+icon: 'users-gear'
+---
+
+## Introducción
+
+El módulo de gestión de usuarios de UIAN EC proporciona un sistema robusto y flexible para administrar todos los actores de la institución educativa. Desde estudiantes hasta administradores, cada usuario tiene un perfil personalizado con permisos específicos según su rol.
+
+<Note>
+  **Importante**: Todos los usuarios son creados con permisos mínimos por defecto. Los administradores deben asignar roles y permisos adicionales según las necesidades de cada usuario.
+</Note>
+
+## Tipos de Roles
+
+UIAN EC incluye cuatro categorías principales de usuarios, cada una con capacidades y permisos específicos:
+
+### Estudiantes
+
+Los estudiantes tienen acceso a funcionalidades orientadas a su experiencia académica:
+
+- **Portal de Autoservicio**: Acceso a información personal, calificaciones, y horarios
+- **Inscripción a Cursos**: Capacidad de inscribirse en cursos disponibles según su programa
+- **Consulta de Calificaciones**: Visualización de notas y retroalimentación de profesores
+- **Descarga de Documentos**: Certificados de estudio, horarios, y comprobantes
+- **Comunicación**: Mensajería con profesores y acceso a anuncios institucionales
+- **Biblioteca Virtual**: Acceso a recursos académicos digitales
+
+### Profesores
+
+Los docentes cuentan con herramientas para gestionar sus actividades académicas:
+
+- **Gestión de Cursos**: Administración de contenido, materiales y recursos de sus cursos
+- **Registro de Calificaciones**: Ingreso y modificación de notas de estudiantes
+- **Control de Asistencia**: Registro de asistencia y participación en clases
+- **Planificación Académica**: Creación de syllabus, planes de clase y cronogramas
+- **Comunicación con Estudiantes**: Anuncios, mensajes y retroalimentación
+- **Reportes de Rendimiento**: Análisis del desempeño de sus estudiantes
+
+### Administradores
+
+El personal administrativo tiene acceso completo al sistema según sus responsabilidades:
+
+- **Gestión Completa de Usuarios**: Creación, modificación y desactivación de cuentas
+- **Asignación de Roles**: Configuración de permisos y roles personalizados
+- **Gestión Académica**: Administración de cursos, programas y calendarios
+- **Reportes Avanzados**: Acceso a todos los reportes y análisis del sistema
+- **Configuración del Sistema**: Ajustes y parámetros institucionales
+- **Auditoría**: Visualización de logs y actividades del sistema
+
+### Personal de Apoyo
+
+El staff de soporte tiene permisos limitados según su área de responsabilidad:
+
+- **Soporte Técnico**: Asistencia a usuarios con problemas técnicos
+- **Gestión Documental**: Carga y organización de documentos institucionales
+- **Comunicaciones**: Envío de anuncios y notificaciones
+- **Reportes Básicos**: Acceso a reportes específicos de su área
+- **Consulta de Información**: Visualización de datos sin capacidad de modificación
+
+## Gestión de Permisos
+
+<Note>
+  El sistema utiliza un modelo de **Control de Acceso Basado en Roles (RBAC)** que permite una configuración granular de permisos.
+</Note>
+
+### Permisos Granulares
+
+Cada rol puede tener permisos específicos en diferentes módulos:
+
+- **Lectura**: Visualización de información sin capacidad de modificación
+- **Escritura**: Creación y modificación de registros
+- **Eliminación**: Capacidad de eliminar registros (con auditoría)
+- **Administración**: Control total sobre un módulo específico
+
+### Roles Personalizados
+
+Los administradores pueden crear roles personalizados para necesidades específicas:
+
+1. Accede al módulo de **Administración de Roles**
+2. Haz clic en **Crear Nuevo Rol**
+3. Define el nombre y descripción del rol
+4. Selecciona los permisos específicos por módulo
+5. Asigna el rol a los usuarios correspondientes
+
+<Tip>
+  **Buena Práctica**: Crea roles basados en funciones específicas (ej. "Coordinador de Carrera", "Secretario Académico") en lugar de asignar permisos individuales a cada usuario.
+</Tip>
+
+## Ciclo de Vida de Cuentas de Usuario
+
+### Creación de Usuarios
+
+Los nuevos usuarios pueden ser creados de dos formas:
+
+**Creación Manual**
+1. Accede a **Usuarios** > **Crear Nuevo Usuario**
+2. Completa el formulario con información personal y académica
+3. Asigna el rol correspondiente
+4. Envía la invitación por correo electrónico
+
+**Importación Masiva**
+1. Descarga la plantilla CSV desde el sistema
+2. Completa la información de múltiples usuarios
+3. Importa el archivo en **Usuarios** > **Importar**
+4. Revisa y confirma los datos antes de crear las cuentas
+
+### Activación y Autenticación
+
+Cuando se crea un usuario:
+
+1. Se envía un correo de invitación con un enlace de activación
+2. El usuario debe establecer su contraseña en el primer acceso
+3. Opcionalmente, puede configurar autenticación de dos factores (2FA)
+4. La cuenta queda activa y lista para usar
+
+<Note>
+  **Seguridad**: Los enlaces de activación expiran después de 48 horas. Los usuarios pueden solicitar un nuevo enlace si es necesario.
+</Note>
+
+### Modificación de Usuarios
+
+Los datos de usuario pueden actualizarse en cualquier momento:
+
+- **Información Personal**: Nombre, contacto, dirección
+- **Información Académica**: Programa, nivel, estado
+- **Roles y Permisos**: Asignación o revocación de accesos
+- **Estado de Cuenta**: Activa, suspendida, o inactiva
+
+### Desactivación y Eliminación
+
+<Warning>
+  **Atención**: La eliminación de usuarios es permanente. Se recomienda **desactivar** cuentas en lugar de eliminarlas para mantener el historial académico.
+</Warning>
+
+**Desactivación de Cuenta**:
+- La cuenta se marca como inactiva
+- El usuario no puede iniciar sesión
+- Los datos históricos se preservan
+- La cuenta puede reactivarse en cualquier momento
+
+**Eliminación de Cuenta**:
+- Proceso irreversible que requiere confirmación
+- Solo disponible para administradores principales
+- Se recomienda solo para cuentas de prueba o creadas por error
+
+## Preguntas Frecuentes
+
+<Accordion title="¿Cómo recupero el acceso si un usuario olvidó su contraseña?">
+  Los usuarios pueden usar la opción **Olvidé mi contraseña** en la página de inicio de sesión. Recibirán un correo con instrucciones para restablecer su contraseña. Como administrador, también puedes generar un enlace de restablecimiento manual desde el perfil del usuario.
+</Accordion>
+
+<Accordion title="¿Puedo asignar múltiples roles a un mismo usuario?">
+  Sí, UIAN EC permite asignar múltiples roles a un usuario. Esto es útil para casos especiales, como un profesor que también tiene responsabilidades administrativas. Los permisos se combinan, otorgando al usuario todas las capacidades de ambos roles.
+</Accordion>
+
+<Accordion title="¿Cómo funciona la auditoría de cambios en usuarios?">
+  Cada modificación en un perfil de usuario queda registrada en el log de auditoría, incluyendo: quién realizó el cambio, qué se modificó, la fecha y hora exacta, y los valores anteriores y nuevos. Estos logs son inmutables y solo accesibles por administradores.
+</Accordion>
+
+<Accordion title="¿Qué sucede con los datos de un estudiante que se gradúa?">
+  Cuando un estudiante se gradúa, su cuenta se marca como "Graduado" pero permanece activa en modo de solo lectura. El estudiante puede acceder a su historial académico y descargar documentos, pero no puede inscribirse en nuevos cursos. Los administradores mantienen acceso completo a los registros históricos.
+</Accordion>
+
+<Accordion title="¿Puedo limitar el acceso de usuarios a horarios específicos?">
+  Sí, en la configuración avanzada de roles puedes establecer restricciones horarias. Esto es útil para personal de apoyo que solo debe acceder durante su horario laboral, o para estudiantes en períodos de examen.
+</Accordion>
+
+## Mejores Prácticas
+
+<Tip>
+  **Revisión Periódica**: Realiza auditorías trimestrales de usuarios activos para identificar cuentas que deben desactivarse o actualizarse.
+</Tip>
+
+<Tip>
+  **Principio de Mínimo Privilegio**: Otorga solo los permisos necesarios para cada rol. Es más fácil agregar permisos cuando se necesitan que revocarlos después.
+</Tip>
+
+<Tip>
+  **Documentación de Roles**: Mantén documentación clara de qué permisos tiene cada rol personalizado y cuándo debe usarse.
+</Tip>
+
+<Tip>
+  **Transiciones de Rol**: Cuando un usuario cambia de función (ej. estudiante que se convierte en profesor), crea una nueva cuenta en lugar de modificar la existente para mantener la integridad del historial.
+</Tip>

@@ -1,0 +1,1211 @@
+---
+title: 'Endpoints de la API'
+description: 'Referencia completa de todos los endpoints disponibles en la API de UIAN EC'
+icon: 'code'
+---
+
+## Introducción
+
+Esta página documenta todos los endpoints disponibles en la API de UIAN EC. Cada endpoint incluye descripción, parámetros, ejemplos de solicitud y respuesta.
+
+<Note>
+  Todos los endpoints requieren autenticación. Consulte la [documentación de autenticación](/api/authentication) para más detalles.
+</Note>
+
+---
+
+## Gestión de Usuarios
+
+Endpoints para administrar usuarios del sistema: estudiantes, docentes y personal administrativo.
+
+<Accordion title="GET /api/v1/users - Listar usuarios" icon="list">
+  Obtiene una lista paginada de usuarios del sistema.
+
+  ### Parámetros de Consulta
+
+  <ParamField query="page" type="integer" default="1">
+    Número de página a recuperar
+  </ParamField>
+
+  <ParamField query="pageSize" type="integer" default="20">
+    Cantidad de elementos por página (máximo: 100)
+  </ParamField>
+
+  <ParamField query="role" type="string">
+    Filtrar por rol: `estudiante`, `docente`, `administrativo`, `coordinador`
+  </ParamField>
+
+  <ParamField query="status" type="string">
+    Filtrar por estado: `activo`, `inactivo`, `suspendido`
+  </ParamField>
+
+  <ParamField query="search" type="string">
+    Buscar por nombre, apellido o email
+  </ParamField>
+
+  <ParamField query="sortBy" type="string" default="fechaRegistro">
+    Campo para ordenar: `nombre`, `apellido`, `email`, `fechaRegistro`
+  </ParamField>
+
+  <ParamField query="order" type="string" default="desc">
+    Orden de clasificación: `asc`, `desc`
+  </ParamField>
+
+  ### Respuesta
+
+  <ResponseField name="success" type="boolean">
+    Indica si la solicitud fue exitosa
+  </ResponseField>
+
+  <ResponseField name="data" type="array">
+    Lista de usuarios
+    
+    <Expandable title="Objeto Usuario">
+      <ResponseField name="id" type="string">
+        Identificador único del usuario
+      </ResponseField>
+
+      <ResponseField name="cedula" type="string">
+        Número de cédula de identidad
+      </ResponseField>
+
+      <ResponseField name="nombre" type="string">
+        Nombre del usuario
+      </ResponseField>
+
+      <ResponseField name="apellido" type="string">
+        Apellido del usuario
+      </ResponseField>
+
+      <ResponseField name="email" type="string">
+        Correo electrónico institucional
+      </ResponseField>
+
+      <ResponseField name="rol" type="string">
+        Rol del usuario: estudiante, docente, administrativo, coordinador
+      </ResponseField>
+
+      <ResponseField name="status" type="string">
+        Estado del usuario: activo, inactivo, suspendido
+      </ResponseField>
+
+      <ResponseField name="fechaRegistro" type="string">
+        Fecha de registro en formato ISO 8601
+      </ResponseField>
+
+      <ResponseField name="telefono" type="string">
+        Número de teléfono de contacto
+      </ResponseField>
+    </Expandable>
+  </ResponseField>
+
+  <ResponseField name="pagination" type="object">
+    Información de paginación
+    
+    <Expandable title="Detalles">
+      <ResponseField name="page" type="integer">
+        Página actual
+      </ResponseField>
+
+      <ResponseField name="pageSize" type="integer">
+        Elementos por página
+      </ResponseField>
+
+      <ResponseField name="totalPages" type="integer">
+        Total de páginas
+      </ResponseField>
+
+      <ResponseField name="totalItems" type="integer">
+        Total de elementos
+      </ResponseField>
+    </Expandable>
+  </ResponseField>
+
+  ### Ejemplos
+
+  <CodeGroup>
+  ```bash cURL
+  curl -X GET "https://api.uian-ec.edu.ec/v1/users?page=1&pageSize=20&role=estudiante&status=activo" \
+    -H "X-API-Key: uian_live_1234567890abcdef1234567890abcdef"
+  ```
+
+  ```javascript JavaScript
+  const axios = require('axios');
+
+  const response = await axios.get('https://api.uian-ec.edu.ec/v1/users', {
+    headers: {
+      'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef'
+    },
+    params: {
+      page: 1,
+      pageSize: 20,
+      role: 'estudiante',
+      status: 'activo'
+    }
+  });
+
+  console.log(response.data);
+  ```
+
+  ```python Python
+  import requests
+
+  headers = {
+      'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef'
+  }
+
+  params = {
+      'page': 1,
+      'pageSize': 20,
+      'role': 'estudiante',
+      'status': 'activo'
+  }
+
+  response = requests.get(
+      'https://api.uian-ec.edu.ec/v1/users',
+      headers=headers,
+      params=params
+  )
+
+  print(response.json())
+  ```
+  </CodeGroup>
+
+  ### Respuesta de Ejemplo
+
+  ```json
+  {
+    "success": true,
+    "data": [
+      {
+        "id": "usr_1234567890",
+        "cedula": "1712345678",
+        "nombre": "María",
+        "apellido": "González",
+        "email": "maria.gonzalez@uian-ec.edu.ec",
+        "rol": "estudiante",
+        "status": "activo",
+        "fechaRegistro": "2024-01-15T10:30:00Z",
+        "telefono": "+593987654321"
+      },
+      {
+        "id": "usr_0987654321",
+        "cedula": "1798765432",
+        "nombre": "Juan",
+        "apellido": "Pérez",
+        "email": "juan.perez@uian-ec.edu.ec",
+        "rol": "estudiante",
+        "status": "activo",
+        "fechaRegistro": "2024-01-20T14:15:00Z",
+        "telefono": "+593976543210"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "pageSize": 20,
+      "totalPages": 15,
+      "totalItems": 287
+    },
+    "timestamp": "2026-03-04T10:30:00Z"
+  }
+  ```
+</Accordion>
+
+<Accordion title="GET /api/v1/users/:id - Obtener usuario" icon="user">
+  Obtiene información detallada de un usuario específico.
+
+  ### Parámetros de Ruta
+
+  <ParamField path="id" type="string" required>
+    Identificador único del usuario
+  </ParamField>
+
+  ### Respuesta
+
+  <ResponseField name="success" type="boolean">
+    Indica si la solicitud fue exitosa
+  </ResponseField>
+
+  <ResponseField name="data" type="object">
+    Información detallada del usuario
+    
+    <Expandable title="Detalles">
+      <ResponseField name="id" type="string">
+        Identificador único del usuario
+      </ResponseField>
+
+      <ResponseField name="cedula" type="string">
+        Número de cédula de identidad
+      </ResponseField>
+
+      <ResponseField name="nombre" type="string">
+        Nombre del usuario
+      </ResponseField>
+
+      <ResponseField name="apellido" type="string">
+        Apellido del usuario
+      </ResponseField>
+
+      <ResponseField name="email" type="string">
+        Correo electrónico institucional
+      </ResponseField>
+
+      <ResponseField name="rol" type="string">
+        Rol del usuario
+      </ResponseField>
+
+      <ResponseField name="status" type="string">
+        Estado del usuario
+      </ResponseField>
+
+      <ResponseField name="fechaNacimiento" type="string">
+        Fecha de nacimiento
+      </ResponseField>
+
+      <ResponseField name="direccion" type="object">
+        Información de dirección
+        
+        <Expandable title="Detalles de dirección">
+          <ResponseField name="provincia" type="string">
+            Provincia
+          </ResponseField>
+
+          <ResponseField name="ciudad" type="string">
+            Ciudad
+          </ResponseField>
+
+          <ResponseField name="direccion" type="string">
+            Dirección completa
+          </ResponseField>
+        </Expandable>
+      </ResponseField>
+
+      <ResponseField name="nacionalidad" type="string">
+        Nacionalidad o pueblo indígena
+      </ResponseField>
+
+      <ResponseField name="programaActual" type="object">
+        Programa académico actual (solo estudiantes)
+        
+        <Expandable title="Detalles del programa">
+          <ResponseField name="id" type="string">
+            ID del programa
+          </ResponseField>
+
+          <ResponseField name="nombre" type="string">
+            Nombre del programa
+          </ResponseField>
+
+          <ResponseField name="nivel" type="string">
+            Nivel académico
+          </ResponseField>
+        </Expandable>
+      </ResponseField>
+    </Expandable>
+  </ResponseField>
+
+  ### Ejemplos
+
+  <CodeGroup>
+  ```bash cURL
+  curl -X GET "https://api.uian-ec.edu.ec/v1/users/usr_1234567890" \
+    -H "X-API-Key: uian_live_1234567890abcdef1234567890abcdef"
+  ```
+
+  ```javascript JavaScript
+  const response = await axios.get(
+    'https://api.uian-ec.edu.ec/v1/users/usr_1234567890',
+    {
+      headers: {
+        'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef'
+      }
+    }
+  );
+
+  console.log(response.data);
+  ```
+
+  ```python Python
+  response = requests.get(
+      'https://api.uian-ec.edu.ec/v1/users/usr_1234567890',
+      headers={'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef'}
+  )
+
+  print(response.json())
+  ```
+  </CodeGroup>
+
+  ### Respuesta de Ejemplo
+
+  ```json
+  {
+    "success": true,
+    "data": {
+      "id": "usr_1234567890",
+      "cedula": "1712345678",
+      "nombre": "María",
+      "apellido": "González",
+      "email": "maria.gonzalez@uian-ec.edu.ec",
+      "rol": "estudiante",
+      "status": "activo",
+      "fechaNacimiento": "2000-05-15",
+      "telefono": "+593987654321",
+      "direccion": {
+        "provincia": "Pichincha",
+        "ciudad": "Quito",
+        "direccion": "Av. Mariscal Sucre y Av. Occidental"
+      },
+      "nacionalidad": "Kichwa",
+      "programaActual": {
+        "id": "prog_001",
+        "nombre": "Licenciatura en Educación Intercultural Bilingüe",
+        "nivel": "pregrado"
+      },
+      "fechaRegistro": "2024-01-15T10:30:00Z"
+    },
+    "timestamp": "2026-03-04T10:30:00Z"
+  }
+  ```
+</Accordion>
+
+<Accordion title="POST /api/v1/users - Crear usuario" icon="user-plus">
+  Crea un nuevo usuario en el sistema.
+
+  ### Parámetros del Cuerpo
+
+  <ParamField body="cedula" type="string" required>
+    Número de cédula de identidad (10 dígitos)
+  </ParamField>
+
+  <ParamField body="nombre" type="string" required>
+    Nombre del usuario
+  </ParamField>
+
+  <ParamField body="apellido" type="string" required>
+    Apellido del usuario
+  </ParamField>
+
+  <ParamField body="email" type="string" required>
+    Correo electrónico institucional
+  </ParamField>
+
+  <ParamField body="rol" type="string" required>
+    Rol del usuario: `estudiante`, `docente`, `administrativo`, `coordinador`
+  </ParamField>
+
+  <ParamField body="fechaNacimiento" type="string" required>
+    Fecha de nacimiento en formato YYYY-MM-DD
+  </ParamField>
+
+  <ParamField body="telefono" type="string" required>
+    Número de teléfono de contacto
+  </ParamField>
+
+  <ParamField body="direccion" type="object" required>
+    Información de dirección
+    
+    <Expandable title="Propiedades">
+      <ParamField body="provincia" type="string" required>
+        Provincia de residencia
+      </ParamField>
+
+      <ParamField body="ciudad" type="string" required>
+        Ciudad de residencia
+      </ParamField>
+
+      <ParamField body="direccion" type="string" required>
+        Dirección completa
+      </ParamField>
+    </Expandable>
+  </ParamField>
+
+  <ParamField body="nacionalidad" type="string" required>
+    Nacionalidad o pueblo indígena
+  </ParamField>
+
+  <ParamField body="password" type="string" required>
+    Contraseña (mínimo 8 caracteres)
+  </ParamField>
+
+  ### Ejemplos
+
+  <CodeGroup>
+  ```bash cURL
+  curl -X POST "https://api.uian-ec.edu.ec/v1/users" \
+    -H "X-API-Key: uian_live_1234567890abcdef1234567890abcdef" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "cedula": "1712345678",
+      "nombre": "María",
+      "apellido": "González",
+      "email": "maria.gonzalez@uian-ec.edu.ec",
+      "rol": "estudiante",
+      "fechaNacimiento": "2000-05-15",
+      "telefono": "+593987654321",
+      "direccion": {
+        "provincia": "Pichincha",
+        "ciudad": "Quito",
+        "direccion": "Av. Mariscal Sucre y Av. Occidental"
+      },
+      "nacionalidad": "Kichwa",
+      "password": "SecurePass123!"
+    }'
+  ```
+
+  ```javascript JavaScript
+  const newUser = {
+    cedula: '1712345678',
+    nombre: 'María',
+    apellido: 'González',
+    email: 'maria.gonzalez@uian-ec.edu.ec',
+    rol: 'estudiante',
+    fechaNacimiento: '2000-05-15',
+    telefono: '+593987654321',
+    direccion: {
+      provincia: 'Pichincha',
+      ciudad: 'Quito',
+      direccion: 'Av. Mariscal Sucre y Av. Occidental'
+    },
+    nacionalidad: 'Kichwa',
+    password: 'SecurePass123!'
+  };
+
+  const response = await axios.post(
+    'https://api.uian-ec.edu.ec/v1/users',
+    newUser,
+    {
+      headers: {
+        'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef',
+        'Content-Type': 'application/json'
+      }
+    }
+  );
+
+  console.log(response.data);
+  ```
+
+  ```python Python
+  new_user = {
+      'cedula': '1712345678',
+      'nombre': 'María',
+      'apellido': 'González',
+      'email': 'maria.gonzalez@uian-ec.edu.ec',
+      'rol': 'estudiante',
+      'fechaNacimiento': '2000-05-15',
+      'telefono': '+593987654321',
+      'direccion': {
+          'provincia': 'Pichincha',
+          'ciudad': 'Quito',
+          'direccion': 'Av. Mariscal Sucre y Av. Occidental'
+      },
+      'nacionalidad': 'Kichwa',
+      'password': 'SecurePass123!'
+  }
+
+  response = requests.post(
+      'https://api.uian-ec.edu.ec/v1/users',
+      json=new_user,
+      headers={
+          'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef',
+          'Content-Type': 'application/json'
+      }
+  )
+
+  print(response.json())
+  ```
+  </CodeGroup>
+
+  ### Respuesta de Ejemplo
+
+  ```json
+  {
+    "success": true,
+    "data": {
+      "id": "usr_1234567890",
+      "cedula": "1712345678",
+      "nombre": "María",
+      "apellido": "González",
+      "email": "maria.gonzalez@uian-ec.edu.ec",
+      "rol": "estudiante",
+      "status": "activo",
+      "fechaRegistro": "2026-03-04T10:30:00Z"
+    },
+    "timestamp": "2026-03-04T10:30:00Z"
+  }
+  ```
+</Accordion>
+
+<Accordion title="PUT /api/v1/users/:id - Actualizar usuario" icon="pen-to-square">
+  Actualiza la información de un usuario existente.
+
+  ### Parámetros de Ruta
+
+  <ParamField path="id" type="string" required>
+    Identificador único del usuario
+  </ParamField>
+
+  ### Parámetros del Cuerpo
+
+  <ParamField body="nombre" type="string">
+    Nombre del usuario
+  </ParamField>
+
+  <ParamField body="apellido" type="string">
+    Apellido del usuario
+  </ParamField>
+
+  <ParamField body="email" type="string">
+    Correo electrónico institucional
+  </ParamField>
+
+  <ParamField body="telefono" type="string">
+    Número de teléfono de contacto
+  </ParamField>
+
+  <ParamField body="direccion" type="object">
+    Información de dirección
+  </ParamField>
+
+  <ParamField body="status" type="string">
+    Estado del usuario: `activo`, `inactivo`, `suspendido`
+  </ParamField>
+
+  ### Ejemplos
+
+  <CodeGroup>
+  ```bash cURL
+  curl -X PUT "https://api.uian-ec.edu.ec/v1/users/usr_1234567890" \
+    -H "X-API-Key: uian_live_1234567890abcdef1234567890abcdef" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "telefono": "+593999888777",
+      "status": "activo"
+    }'
+  ```
+
+  ```javascript JavaScript
+  const updates = {
+    telefono: '+593999888777',
+    status: 'activo'
+  };
+
+  const response = await axios.put(
+    'https://api.uian-ec.edu.ec/v1/users/usr_1234567890',
+    updates,
+    {
+      headers: {
+        'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef'
+      }
+    }
+  );
+  ```
+
+  ```python Python
+  updates = {
+      'telefono': '+593999888777',
+      'status': 'activo'
+  }
+
+  response = requests.put(
+      'https://api.uian-ec.edu.ec/v1/users/usr_1234567890',
+      json=updates,
+      headers={'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef'}
+  )
+  ```
+  </CodeGroup>
+</Accordion>
+
+<Accordion title="DELETE /api/v1/users/:id - Eliminar usuario" icon="trash">
+  Elimina un usuario del sistema (eliminación lógica).
+
+  ### Parámetros de Ruta
+
+  <ParamField path="id" type="string" required>
+    Identificador único del usuario
+  </ParamField>
+
+  ### Ejemplos
+
+  <CodeGroup>
+  ```bash cURL
+  curl -X DELETE "https://api.uian-ec.edu.ec/v1/users/usr_1234567890" \
+    -H "X-API-Key: uian_live_1234567890abcdef1234567890abcdef"
+  ```
+
+  ```javascript JavaScript
+  await axios.delete(
+    'https://api.uian-ec.edu.ec/v1/users/usr_1234567890',
+    {
+      headers: {
+        'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef'
+      }
+    }
+  );
+  ```
+
+  ```python Python
+  response = requests.delete(
+      'https://api.uian-ec.edu.ec/v1/users/usr_1234567890',
+      headers={'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef'}
+  )
+  ```
+  </CodeGroup>
+
+  ### Respuesta de Ejemplo
+
+  ```json
+  {
+    "success": true,
+    "message": "Usuario eliminado exitosamente",
+    "timestamp": "2026-03-04T10:30:00Z"
+  }
+  ```
+</Accordion>
+
+---
+
+## Gestión Académica
+
+Endpoints para administrar cursos, matrículas y calificaciones.
+
+<Accordion title="GET /api/v1/courses - Listar cursos" icon="book">
+  Obtiene una lista paginada de cursos disponibles.
+
+  ### Parámetros de Consulta
+
+  <ParamField query="page" type="integer" default="1">
+    Número de página
+  </ParamField>
+
+  <ParamField query="pageSize" type="integer" default="20">
+    Elementos por página
+  </ParamField>
+
+  <ParamField query="programa" type="string">
+    Filtrar por ID de programa académico
+  </ParamField>
+
+  <ParamField query="nivel" type="string">
+    Filtrar por nivel: `pregrado`, `posgrado`, `diplomado`
+  </ParamField>
+
+  <ParamField query="periodo" type="string">
+    Filtrar por periodo académico
+  </ParamField>
+
+  <ParamField query="activo" type="boolean">
+    Filtrar por cursos activos
+  </ParamField>
+
+  ### Respuesta
+
+  <ResponseField name="data" type="array">
+    Lista de cursos
+    
+    <Expandable title="Objeto Curso">
+      <ResponseField name="id" type="string">
+        Identificador del curso
+      </ResponseField>
+
+      <ResponseField name="codigo" type="string">
+        Código del curso
+      </ResponseField>
+
+      <ResponseField name="nombre" type="string">
+        Nombre del curso
+      </ResponseField>
+
+      <ResponseField name="descripcion" type="string">
+        Descripción del curso
+      </ResponseField>
+
+      <ResponseField name="creditos" type="integer">
+        Número de créditos
+      </ResponseField>
+
+      <ResponseField name="horasSemanales" type="integer">
+        Horas de clase por semana
+      </ResponseField>
+
+      <ResponseField name="docente" type="object">
+        Información del docente
+        
+        <Expandable title="Detalles">
+          <ResponseField name="id" type="string">
+            ID del docente
+          </ResponseField>
+
+          <ResponseField name="nombre" type="string">
+            Nombre completo del docente
+          </ResponseField>
+        </Expandable>
+      </ResponseField>
+
+      <ResponseField name="cupoMaximo" type="integer">
+        Cupo máximo de estudiantes
+      </ResponseField>
+
+      <ResponseField name="matriculados" type="integer">
+        Estudiantes actualmente matriculados
+      </ResponseField>
+    </Expandable>
+  </ResponseField>
+
+  ### Ejemplos
+
+  <CodeGroup>
+  ```bash cURL
+  curl -X GET "https://api.uian-ec.edu.ec/v1/courses?nivel=pregrado&activo=true" \
+    -H "X-API-Key: uian_live_1234567890abcdef1234567890abcdef"
+  ```
+
+  ```javascript JavaScript
+  const response = await axios.get(
+    'https://api.uian-ec.edu.ec/v1/courses',
+    {
+      headers: { 'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef' },
+      params: { nivel: 'pregrado', activo: true }
+    }
+  );
+  ```
+
+  ```python Python
+  response = requests.get(
+      'https://api.uian-ec.edu.ec/v1/courses',
+      headers={'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef'},
+      params={'nivel': 'pregrado', 'activo': True}
+  )
+  ```
+  </CodeGroup>
+</Accordion>
+
+<Accordion title="POST /api/v1/enrollments - Crear matrícula" icon="clipboard-check">
+  Matricula a un estudiante en uno o más cursos.
+
+  ### Parámetros del Cuerpo
+
+  <ParamField body="estudianteId" type="string" required>
+    ID del estudiante a matricular
+  </ParamField>
+
+  <ParamField body="cursos" type="array" required>
+    Lista de IDs de cursos para matricular
+  </ParamField>
+
+  <ParamField body="periodoAcademico" type="string" required>
+    Periodo académico (ej: "2026-1")
+  </ParamField>
+
+  <ParamField body="tipoMatricula" type="string" required>
+    Tipo: `ordinaria`, `extraordinaria`, `especial`
+  </ParamField>
+
+  ### Ejemplos
+
+  <CodeGroup>
+  ```bash cURL
+  curl -X POST "https://api.uian-ec.edu.ec/v1/enrollments" \
+    -H "X-API-Key: uian_live_1234567890abcdef1234567890abcdef" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "estudianteId": "usr_1234567890",
+      "cursos": ["crs_001", "crs_002", "crs_003"],
+      "periodoAcademico": "2026-1",
+      "tipoMatricula": "ordinaria"
+    }'
+  ```
+
+  ```javascript JavaScript
+  const enrollment = {
+    estudianteId: 'usr_1234567890',
+    cursos: ['crs_001', 'crs_002', 'crs_003'],
+    periodoAcademico: '2026-1',
+    tipoMatricula: 'ordinaria'
+  };
+
+  const response = await axios.post(
+    'https://api.uian-ec.edu.ec/v1/enrollments',
+    enrollment,
+    { headers: { 'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef' } }
+  );
+  ```
+
+  ```python Python
+  enrollment = {
+      'estudianteId': 'usr_1234567890',
+      'cursos': ['crs_001', 'crs_002', 'crs_003'],
+      'periodoAcademico': '2026-1',
+      'tipoMatricula': 'ordinaria'
+  }
+
+  response = requests.post(
+      'https://api.uian-ec.edu.ec/v1/enrollments',
+      json=enrollment,
+      headers={'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef'}
+  )
+  ```
+  </CodeGroup>
+
+  ### Respuesta de Ejemplo
+
+  ```json
+  {
+    "success": true,
+    "data": {
+      "matriculaId": "enr_9876543210",
+      "estudianteId": "usr_1234567890",
+      "cursos": [
+        {
+          "cursoId": "crs_001",
+          "nombre": "Cosmovisión Andina",
+          "creditos": 4
+        },
+        {
+          "cursoId": "crs_002",
+          "nombre": "Kichwa I",
+          "creditos": 3
+        },
+        {
+          "cursoId": "crs_003",
+          "nombre": "Pedagogía Intercultural",
+          "creditos": 4
+        }
+      ],
+      "periodoAcademico": "2026-1",
+      "totalCreditos": 11,
+      "fechaMatricula": "2026-03-04T10:30:00Z",
+      "status": "confirmada"
+    },
+    "timestamp": "2026-03-04T10:30:00Z"
+  }
+  ```
+</Accordion>
+
+<Accordion title="GET /api/v1/grades - Obtener calificaciones" icon="chart-line">
+  Obtiene calificaciones de un estudiante o curso.
+
+  ### Parámetros de Consulta
+
+  <ParamField query="estudianteId" type="string">
+    ID del estudiante
+  </ParamField>
+
+  <ParamField query="cursoId" type="string">
+    ID del curso
+  </ParamField>
+
+  <ParamField query="periodoAcademico" type="string">
+    Periodo académico
+  </ParamField>
+
+  ### Respuesta
+
+  <ResponseField name="data" type="array">
+    Lista de calificaciones
+    
+    <Expandable title="Objeto Calificación">
+      <ResponseField name="id" type="string">
+        ID de la calificación
+      </ResponseField>
+
+      <ResponseField name="estudiante" type="object">
+        Información del estudiante
+      </ResponseField>
+
+      <ResponseField name="curso" type="object">
+        Información del curso
+      </ResponseField>
+
+      <ResponseField name="calificaciones" type="object">
+        Desglose de calificaciones
+        
+        <Expandable title="Detalles">
+          <ResponseField name="parcial1" type="number">
+            Calificación primer parcial
+          </ResponseField>
+
+          <ResponseField name="parcial2" type="number">
+            Calificación segundo parcial
+          </ResponseField>
+
+          <ResponseField name="examenFinal" type="number">
+            Calificación examen final
+          </ResponseField>
+
+          <ResponseField name="promedio" type="number">
+            Promedio final
+          </ResponseField>
+        </Expandable>
+      </ResponseField>
+
+      <ResponseField name="estado" type="string">
+        Estado: `aprobado`, `reprobado`, `pendiente`
+      </ResponseField>
+    </Expandable>
+  </ResponseField>
+
+  ### Ejemplos
+
+  <CodeGroup>
+  ```bash cURL
+  curl -X GET "https://api.uian-ec.edu.ec/v1/grades?estudianteId=usr_1234567890&periodoAcademico=2026-1" \
+    -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+  ```
+
+  ```javascript JavaScript
+  const response = await axios.get(
+    'https://api.uian-ec.edu.ec/v1/grades',
+    {
+      headers: { 'Authorization': 'Bearer YOUR_ACCESS_TOKEN' },
+      params: {
+        estudianteId: 'usr_1234567890',
+        periodoAcademico: '2026-1'
+      }
+    }
+  );
+  ```
+
+  ```python Python
+  response = requests.get(
+      'https://api.uian-ec.edu.ec/v1/grades',
+      headers={'Authorization': 'Bearer YOUR_ACCESS_TOKEN'},
+      params={
+          'estudianteId': 'usr_1234567890',
+          'periodoAcademico': '2026-1'
+      }
+  )
+  ```
+  </CodeGroup>
+</Accordion>
+
+---
+
+## Gestión Administrativa
+
+Endpoints para reportes, analíticas y administración institucional.
+
+<Accordion title="GET /api/v1/reports - Generar reportes" icon="file-chart-column">
+  Genera reportes personalizados del sistema.
+
+  ### Parámetros de Consulta
+
+  <ParamField query="tipo" type="string" required>
+    Tipo de reporte: `matriculas`, `calificaciones`, `asistencia`, `financiero`
+  </ParamField>
+
+  <ParamField query="formato" type="string" default="json">
+    Formato de salida: `json`, `pdf`, `excel`
+  </ParamField>
+
+  <ParamField query="fechaInicio" type="string">
+    Fecha de inicio (YYYY-MM-DD)
+  </ParamField>
+
+  <ParamField query="fechaFin" type="string">
+    Fecha de fin (YYYY-MM-DD)
+  </ParamField>
+
+  <ParamField query="programa" type="string">
+    ID del programa académico
+  </ParamField>
+
+  ### Ejemplos
+
+  <CodeGroup>
+  ```bash cURL
+  curl -X GET "https://api.uian-ec.edu.ec/v1/reports?tipo=matriculas&formato=pdf&fechaInicio=2026-01-01&fechaFin=2026-03-31" \
+    -H "X-API-Key: uian_live_1234567890abcdef1234567890abcdef"
+  ```
+
+  ```javascript JavaScript
+  const response = await axios.get(
+    'https://api.uian-ec.edu.ec/v1/reports',
+    {
+      headers: { 'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef' },
+      params: {
+        tipo: 'matriculas',
+        formato: 'pdf',
+        fechaInicio: '2026-01-01',
+        fechaFin: '2026-03-31'
+      },
+      responseType: 'blob' // Para archivos binarios
+    }
+  );
+  ```
+
+  ```python Python
+  response = requests.get(
+      'https://api.uian-ec.edu.ec/v1/reports',
+      headers={'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef'},
+      params={
+          'tipo': 'matriculas',
+          'formato': 'pdf',
+          'fechaInicio': '2026-01-01',
+          'fechaFin': '2026-03-31'
+      }
+  )
+
+  # Guardar PDF
+  with open('reporte_matriculas.pdf', 'wb') as f:
+      f.write(response.content)
+  ```
+  </CodeGroup>
+</Accordion>
+
+<Accordion title="GET /api/v1/analytics - Obtener analíticas" icon="chart-mixed">
+  Obtiene datos analíticos y estadísticas del sistema.
+
+  ### Parámetros de Consulta
+
+  <ParamField query="metrica" type="string" required>
+    Métrica: `estudiantes_activos`, `tasa_aprobacion`, `promedio_calificaciones`, `matriculas_periodo`
+  </ParamField>
+
+  <ParamField query="periodo" type="string">
+    Periodo académico o rango temporal
+  </ParamField>
+
+  <ParamField query="granularidad" type="string" default="dia">
+    Granularidad: `dia`, `semana`, `mes`, `periodo`
+  </ParamField>
+
+  ### Respuesta
+
+  <ResponseField name="data" type="object">
+    Datos analíticos
+    
+    <Expandable title="Estructura">
+      <ResponseField name="metrica" type="string">
+        Nombre de la métrica
+      </ResponseField>
+
+      <ResponseField name="valor" type="number">
+        Valor actual de la métrica
+      </ResponseField>
+
+      <ResponseField name="cambio" type="number">
+        Cambio porcentual respecto al periodo anterior
+      </ResponseField>
+
+      <ResponseField name="serie" type="array">
+        Serie temporal de datos
+      </ResponseField>
+    </Expandable>
+  </ResponseField>
+
+  ### Ejemplos
+
+  <CodeGroup>
+  ```bash cURL
+  curl -X GET "https://api.uian-ec.edu.ec/v1/analytics?metrica=estudiantes_activos&periodo=2026-1&granularidad=mes" \
+    -H "X-API-Key: uian_live_1234567890abcdef1234567890abcdef"
+  ```
+
+  ```javascript JavaScript
+  const response = await axios.get(
+    'https://api.uian-ec.edu.ec/v1/analytics',
+    {
+      headers: { 'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef' },
+      params: {
+        metrica: 'estudiantes_activos',
+        periodo: '2026-1',
+        granularidad: 'mes'
+      }
+    }
+  );
+  ```
+
+  ```python Python
+  response = requests.get(
+      'https://api.uian-ec.edu.ec/v1/analytics',
+      headers={'X-API-Key': 'uian_live_1234567890abcdef1234567890abcdef'},
+      params={
+          'metrica': 'estudiantes_activos',
+          'periodo': '2026-1',
+          'granularidad': 'mes'
+      }
+  )
+
+  analytics = response.json()
+  print(f"Estudiantes activos: {analytics['data']['valor']}")
+  ```
+  </CodeGroup>
+
+  ### Respuesta de Ejemplo
+
+  ```json
+  {
+    "success": true,
+    "data": {
+      "metrica": "estudiantes_activos",
+      "valor": 1247,
+      "cambio": 8.5,
+      "periodo": "2026-1",
+      "serie": [
+        {
+          "fecha": "2026-01-01",
+          "valor": 1150
+        },
+        {
+          "fecha": "2026-02-01",
+          "valor": 1200
+        },
+        {
+          "fecha": "2026-03-01",
+          "valor": 1247
+        }
+      ]
+    },
+    "timestamp": "2026-03-04T10:30:00Z"
+  }
+  ```
+</Accordion>
+
+---
+
+## Webhooks
+
+La API de UIAN EC soporta webhooks para notificaciones en tiempo real de eventos del sistema.
+
+### Eventos Disponibles
+
+- `user.created` - Nuevo usuario registrado
+- `user.updated` - Usuario actualizado
+- `enrollment.created` - Nueva matrícula registrada
+- `enrollment.cancelled` - Matrícula cancelada
+- `grade.posted` - Nueva calificación publicada
+- `payment.received` - Pago recibido
+- `payment.failed` - Pago fallido
+
+### Configurar un Webhook
+
+Puede configurar webhooks desde el panel de administración o mediante la API:
+
+```bash
+curl -X POST "https://api.uian-ec.edu.ec/v1/webhooks" \
+  -H "X-API-Key: uian_live_1234567890abcdef1234567890abcdef" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://su-app.com/webhooks/uian",
+    "eventos": ["enrollment.created", "grade.posted"],
+    "activo": true
+  }'
+```
+
+### Formato de Payload
+
+```json
+{
+  "evento": "enrollment.created",
+  "timestamp": "2026-03-04T10:30:00Z",
+  "data": {
+    "matriculaId": "enr_9876543210",
+    "estudianteId": "usr_1234567890",
+    "cursos": ["crs_001", "crs_002"]
+  }
+}
+```
+
+<Warning>
+  Verifique siempre la firma del webhook usando el encabezado `X-UIAN-Signature` para garantizar la autenticidad de las solicitudes.
+</Warning>
