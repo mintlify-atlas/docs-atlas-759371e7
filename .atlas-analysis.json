@@ -1,0 +1,76 @@
+{
+  "projectType": "saas",
+  "projectName": "UIAN EC",
+  "projectDescription": "Sistema de gestión integral para la Universidad Intercultural de las Nacionalidades y Pueblos Indígenas Amawtay Wasi Ecuador",
+  "theme": "linden",
+  "primaryColor": "#2E7D32",
+  "lightColor": "#66BB6A",
+  "darkColor": "#1B5E20",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/overview",
+              "features/user-management",
+              "features/academic-management",
+              "features/administrative-tools"
+            ]
+          },
+          {
+            "group": "User Guides",
+            "pages": [
+              "guides/students",
+              "guides/professors",
+              "guides/administrators"
+            ]
+          },
+          {
+            "group": "Administration",
+            "pages": [
+              "admin/setup",
+              "admin/configuration",
+              "admin/security"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "API Documentation",
+            "pages": [
+              "api/overview",
+              "api/authentication",
+              "api/endpoints"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Gestión académica integral",
+    "Administración de usuarios y roles",
+    "Sistema de información estudiantil",
+    "Herramientas administrativas",
+    "Panel de control centralizado"
+  ],
+  "publicApiSurface": [
+    "API de autenticación",
+    "API de gestión académica",
+    "API de administración de usuarios",
+    "API de reportes"
+  ]
+}
